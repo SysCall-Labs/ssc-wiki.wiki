@@ -57,6 +57,7 @@ Propuesta para convertir SSC en una plataforma multi-tenant (muchas obras social
 Insumos:
 
 - [SSC-Agents (ex VADA Agents)](SSC-Agents-Insumo-Diseno) — prototipo de agente de IA para auditoría médica
+- [Aprendizajes de Zafiro](Aprendizajes-de-Zafiro) — qué tomar del ERP de farmacias: validación online, liquidación a obras sociales, reglas por plan
 
 ---
 
