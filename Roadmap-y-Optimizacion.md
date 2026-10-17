@@ -45,13 +45,15 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 | Fecha | Decisión | Consecuencia |
 |---|---|---|
 | 2026-10-16 | **Un tenant = una obra social.** | Toda tabla de negocio lleva `tenant_id` de la obra social, con RLS. Afiliados, órdenes, reglas de cobertura, nomenclador, vademécum y auditorías son privados de cada obra social. Detalle en [Arquitectura → Multi-tenancy](Arquitectura-Sugerida#1-multi-tenancy). |
+| 2026-10-16 | **Un usuario puede pertenecer a varias obras sociales, sin cruzar datos.** | Membresías con roles por tenant; un solo tenant activo por sesión. Detalle en [Arquitectura → Usuarios en varias obras sociales](Arquitectura-Sugerida#usuarios-en-varias-obras-sociales--decidido-2026-10-16). |
+| 2026-10-16 | **Muchas provincias, muchas obras sociales por provincia.** | La provincia es una jurisdicción, no un tenant: las obras sociales nacionales operan en varias provincias. Reglas en niveles nacional → provincial → obra social → convenio. Detalle en [Arquitectura → Provincias](Arquitectura-Sugerida#provincias-muchas-provincias-muchas-obras-sociales-por-provincia--decidido-2026-10-16). |
 
 ### Preguntas que abre esta decisión
 
-1. **Gerenciadoras.** Global Médica gerencia a APOS La Rioja, y `zafiro` tiene una tabla `gerenciadoras`. Un usuario de una gerenciadora necesita operar para varias obras sociales. Propuesta: **membresía de usuario en varios tenants**, con el tenant activo elegido en la sesión; nunca una vista que mezcle datos de dos obras sociales.
+1. **Gerenciadoras.** ✅ Resuelto: membresía de usuario en varios tenants, con el tenant activo elegido en la sesión y sin cruce de datos.
 2. **Convenios entre obras sociales** (Unión Personal, UPCN, OSPLAD). El afiliado es de un tenant y la prestación se autoriza contra otro. Propuesta: el caso pertenece al tenant que paga, y el otro recibe solo los datos mínimos del convenio.
 3. **Proveedores y efectores** quedan como participantes globales, que ven solo lo que cada obra social les publica.
-4. **Sub-planes o delegaciones** de una misma obra social (planes, sucursales, provincias): se modelan como atributos dentro del tenant, no como tenants separados.
+4. **Sub-planes o delegaciones** de una misma obra social (planes, sucursales): se modelan como atributos dentro del tenant, no como tenants separados. Las **provincias** son una jurisdicción aparte (✅ ver decisión arriba).
 
 ## Fase 1: Cimientos (mientras el negocio sigue en siscon2_prod)
 

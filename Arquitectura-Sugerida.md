@@ -93,6 +93,46 @@ Implementación concreta:
 | Convenio entre obras sociales | Relación explícita entre dos tenants, con permisos acotados (ver [Mejoras de Flujos](Mejoras-de-Flujos#3-motor-de-convenios-generalizado)). El caso pertenece al tenant que paga. |
 | Gerenciadora (ej. Global Médica) | Usuario con **membresía en varios tenants**; elige el tenant activo en la sesión. Nunca ve datos de dos obras sociales mezclados. |
 
+### Usuarios en varias obras sociales (✅ decidido 2026-10-16)
+
+Un mismo usuario puede trabajar para varias obras sociales **sin cruzar datos**:
+
+- Tabla `memberships (user_id, tenant_id, roles, estado)`. Los roles son **por tenant**: alguien puede ser auditor en una obra social y administrador en otra.
+- La sesión tiene **un único tenant activo**. Cambiar de obra social es una acción explícita que queda registrada, y todo lo que se ve después sale de ese tenant por RLS.
+- No hay pantallas, búsquedas ni exportaciones que mezclen tenants. Si en el futuro se necesitan reportes consolidados (por ejemplo, para una gerenciadora), se hacen sobre datos agregados y anonimizados, con un permiso específico.
+- Una misma persona puede ser afiliada a dos obras sociales (doble cobertura): son **dos registros de afiliado independientes**, uno por tenant, sin vínculo entre ellos.
+
+### Provincias: muchas provincias, muchas obras sociales por provincia (✅ decidido 2026-10-16)
+
+La provincia **no es el tenant ni el padre del tenant**: es una **jurisdicción**, una dimensión que atraviesa a las obras sociales. El motivo es que hay dos tipos de obra social:
+
+| Tipo | Ejemplos en los datos | Alcance territorial |
+|---|---|---|
+| Provincial | APOS (La Rioja), IOSEP (Santiago del Estero) | Una provincia |
+| Nacional / sindical | Unión Personal, UPCN, OSPLAD | Muchas provincias |
+
+Si la provincia fuera el padre del tenant, una obra social nacional quedaría partida en 24 tenants. Por eso:
+
+```mermaid
+flowchart TB
+    NAC[Nación<br/>ANMAT · Ley 27.553 · Ley 25.326] --> P1[Provincia A]
+    NAC --> P2[Provincia B]
+    P1 --> OS1[OS provincial A]
+    P1 -.opera en.-> OSN[OS nacional]
+    P2 -.opera en.-> OSN
+    P2 --> OS2[OS provincial B]
+```
+
+- Catálogo `jurisdicciones` (Nación y las 24 provincias).
+- Cada tenant declara en qué jurisdicciones opera (`tenant_jurisdicciones`).
+- Afiliados, efectores, farmacias, depósitos y casos llevan la **jurisdicción donde ocurren**, además del `tenant_id`. El aislamiento sigue siendo por obra social; la provincia sirve para aplicar reglas y para reportar.
+- Una obra social nacional puede tener **reglas distintas por provincia** (cartilla, topes, prestadores), como variante de su paquete de reglas.
+
+Preguntas abiertas que el equipo tiene que validar:
+
+1. ¿Algún ministerio de salud provincial va a ser usuario de la plataforma (por ejemplo, para supervisión)? Si es así, sería un rol de **solo lectura sobre datos agregados** de su jurisdicción, nunca sobre historias individuales.
+2. ¿Alguna provincia exige que los datos de sus afiliados se alojen en su territorio o en un nodo propio? La iniciativa de infraestructura sanitaria federada (C.U.R.A.) plantea que cada provincia mantenga sus datos en su propio nodo. Si se vuelve requisito, encaja con mover ese tenant a una base dedicada (ver arriba), sin cambiar el código.
+
 ## 2. Motor de reglas
 
 **Propuesta:** [GoRules ZEN](https://github.com/gorules/zen) embebido en el binario Go. Es open source, el núcleo está escrito en Rust con bindings nativos para Go, evalúa en microsegundos, y las reglas son tablas de decisión y grafos en JSON (formato JDM) editables con un editor visual. Encaja con el ejemplo de "motor tipo JEV" que se mencionó: reglas declarativas, fuera del código.
@@ -100,6 +140,13 @@ Implementación concreta:
 Cómo se usa:
 
 - Cada tenant tiene un **paquete de reglas versionado** (`rule_set` con `version`, `vigencia_desde`, `estado`) guardado en Postgres.
+- **Las reglas se componen por niveles**, de lo general a lo particular:
+  1. **Nacional:** obligaciones legales (receta electrónica con CUIR, trazabilidad ANMAT). Son un piso: ningún nivel inferior las puede desactivar.
+  2. **Provincial:** normativa de la jurisdicción donde ocurre la prestación.
+  3. **Obra social:** cobertura, vademécum, nomenclador, topes y circuitos de aprobación, con variantes por provincia si la obra social es nacional.
+  4. **Convenio:** condiciones particulares entre dos obras sociales o con un prestador.
+
+  El nivel más específico gana, salvo que contradiga un piso legal. El registro de decisión guarda qué versión de cada nivel se aplicó.
 - Puntos de decisión explícitos en el dominio: elegibilidad, cobertura, circuito de aprobación, selección de cotización, validación de entrega.
 - Cada evaluación genera un **registro de decisión inmutable**: entrada, versión de reglas, resultado y traza. Eso responde la pregunta "¿por qué se aprobó esto?" años después.
 - Lo que hoy está hardcodeado (por ejemplo `CodigosAlfabetaPermitidos.php`) pasa a ser una tabla de decisión del tenant.
