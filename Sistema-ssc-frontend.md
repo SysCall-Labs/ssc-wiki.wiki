@@ -1,3 +1,74 @@
 # Sistema: ssc-frontend
 
-> ⏳ Pendiente de completar (Task 2)
+**Estado:** ✅ Vigente — frontend único, consume [ssc-api-go](Sistema-ssc-api-go).
+
+**Repositorio local:** `ssc-frontend/`
+
+## Resumen
+
+Frontend React para SSC Salud. Implementa Clean Architecture con capas separadas (domain, application, infrastructure, presentation) y Repository Pattern.
+
+## Stack
+
+React 19.1.0, TypeScript 5.8.3, Vite 6.3.5, Tailwind CSS 3.4.1, React Router 6.21.1, React Hook Form + Yup, Dayjs.
+
+## Autenticación
+
+- **Magic Links sin contraseña**: usuario ingresa email → se envía link → frontend captura token y verifica → sesión creada.
+- Manejo automático de tokens, refresh antes de expiración, logout limpia la sesión.
+- Rutas protegidas por permisos (`ProtectedRoute` + `hasPermission`).
+
+> Nota de consistencia: el backend vigente (`ssc-api-go`) usa **sesiones opacas server-side**, no JWT puro. La documentación de API más antigua del frontend (`API_COMPLETE_DOCS.md`) todavía referencia JWT Bearer — ver gap anotado en [Seguridad y Compliance](Seguridad-y-Compliance).
+
+## Roles definidos en el frontend
+
+| Rol | Ruta default | Usuario de prueba |
+|---|---|---|
+| Administrador | `/admin/dashboard` | `admin@sistema.com` |
+| Auditor | `/auditor/requests` | `auditor@sistema.com` |
+| Efector | `/efector/requests` | `efector@hospital.com` |
+| Médico | `/medico/solicitudes` | `medico@hospital.com` |
+| Proveedor | `/proveedor/quotations` | `proveedor1@farmacia.com` |
+| Afiliado | `/afiliado/profile` | — |
+
+Detalle de cada rol y a qué flujos de negocio corresponde: ver [Roles y Actores](Roles-y-Actores).
+
+## Módulos implementados (relevantes para el as-is)
+
+### Auditoría
+Páginas: `AuditorDashboard`, `PendingAuditRequestsPage`, `AuditedRequestsPage`, `AuditRequestDetailPage`, `AuditStatisticsPage`.
+Servicio `AuditorService` cubre: listar pendientes/auditadas, crear/actualizar solicitud de auditoría, detalle, estadísticas, aprobar/rechazar/completar.
+
+Especificación completa de contrato esperado del backend: `BACKEND_AUDITOR_API_SPECIFICATION.md` y `BACKEND_IMPLEMENTATION_GUIDE.md` en el repo (define `Quotation`, `AuditRequest`, `audit_criteria`, códigos de error `AUDIT_001`–`AUDIT_006`).
+
+### AI Auditor (análisis inteligente)
+Funcionalidad que usa la **API de OpenAI directamente desde el frontend** para generar recomendaciones de aprobación/rechazo de cotizaciones, evaluando: precio razonable, calidad adecuada, tiempo de entrega, confiabilidad del proveedor, documentación completa.
+
+> ⚠️ **Gap de seguridad identificado**: la clave de API de OpenAI (`VITE_OPENAI_API_KEY`) se maneja en el frontend (variable de entorno de build de Vite), lo que la expone en el bundle del cliente. Ver detalle en [Seguridad y Compliance](Seguridad-y-Compliance).
+
+### Material Delivery (Entrega de materiales)
+Página `MaterialDeliveryListPage` con filtros avanzados, estados visuales (Pendiente, En Tránsito, Entregado, Cancelado) y condiciones de ítem (Nuevo, Reacondicionado, Usado). Documentado end-to-end en `MATERIAL_DELIVERY_DEMO.md` y `AUDIT_AND_DELIVERY_IMPLEMENTATION.md`.
+
+## Estructura de carpetas (Clean Architecture)
+
+```text
+src/
+├── domain/          # entidades, constantes, interfaces de repositorios
+├── application/     # servicios de negocio (AuthService, AuditorService, ...)
+├── infrastructure/   # ApiClient, implementaciones HTTP de repositorios
+├── presentation/     # contexts, páginas por rol
+└── shared/           # componentes UI reutilizables
+```
+
+## Estado de integración frontend-backend
+
+Según `FRONTEND_BACKEND_INTEGRATION_STATUS.md`, el módulo de auditoría está **100% implementado en frontend**, a la espera de que el backend expusiera los endpoints — hoy ya cubiertos por `ssc-api-go` (`/api/auditor/*`).
+
+## Relación con otros sistemas
+
+- Consume [ssc-api-go](Sistema-ssc-api-go) como backend vigente.
+- No tiene relación directa de código con [siscon2_prod](Sistema-siscon2-prod) (sistemas separados), aunque comparten dominio de negocio (medicamentos, auditoría, convenios).
+
+## Flujos de negocio donde interviene
+
+Todos los flujos de negocio documentados en esta wiki tienen su interfaz en `ssc-frontend`: [Medicamentos Crónicos](Flujo-Medicamentos-Cronicos), [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales), [Provisión de Prótesis](Flujo-Provision-Protesis), [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones), [Entrega e Inventario](Flujo-Entrega-Inventario).
