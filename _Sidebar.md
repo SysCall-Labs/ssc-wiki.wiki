@@ -25,3 +25,6 @@
 
 **Mercado**
 - [Contexto de Mercado](Contexto-de-Mercado)
+
+**🚧 Fase de Diseño (insumos)**
+- [SSC-Agents](SSC-Agents-Insumo-Diseno)

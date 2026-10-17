@@ -42,4 +42,12 @@ Columna vertebral de la wiki — cada flujo describe el proceso end-to-end, acto
 
 ---
 
+## 🚧 Fase de Diseño — Insumos (fuera del alcance as-is)
+
+Research exploratorio para la fase siguiente (diseño de la nueva plataforma), documentado aquí solo como insumo — no forma parte del estado actual operativo de SSC.
+
+- [SSC-Agents (ex VADA Agents)](SSC-Agents-Insumo-Diseno) — prototipo de agente de IA para auditoría médica
+
+---
+
 *Última actualización: 2026-10-16*
