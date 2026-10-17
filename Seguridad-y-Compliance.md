@@ -43,6 +43,8 @@ El **Sistema Nacional de Trazabilidad de Medicamentos** de ANMAT (Disposición 3
 
 ## Alcance y limitaciones de este relevamiento
 
-Este mapeo se basó en lectura de código y documentación de los 4 repos (`siscon2_prod`, `ssc-api`, `ssc-api-go`, `ssc-frontend`) — no incluye pruebas de penetración, revisión de infraestructura de despliegue, ni auditoría de configuración de bases de datos (ver limitación de acceso en [Panorama de Datos](Panorama-de-Datos)). Los gaps marcados "sin verificar" requieren relevamiento técnico adicional, no se marcan como ausentes por defecto.
+Este mapeo se basó en lectura de código y documentación de los 4 repos (`siscon2_prod`, `ssc-api`, `ssc-api-go`, `ssc-frontend`), más un relevamiento conceptual de las 3 bases de datos ([Panorama de Datos](Panorama-de-Datos)) — no incluye pruebas de penetración, revisión de infraestructura de despliegue, ni auditoría de configuración de bases de datos más allá de lo observado. Los gaps marcados "sin verificar" requieren relevamiento técnico adicional, no se marcan como ausentes por defecto.
+
+> Dato de escala relevante: la base `siscon` tiene ~152.000 registros de afiliados con PII (documento, domicilio, teléfono, email) y las bases de droguería/Zafiro manejan movimientos de stock del orden de los millones de filas — el volumen real de datos sensibles en juego es significativamente mayor al que sugiere el código de `ssc-api-go` en aislamiento (ver [Panorama de Datos](Panorama-de-Datos)).
 
 **Explícitamente fuera de alcance de esta página**: diseño de solución para los gaps identificados (ej. cómo mover el AI Auditor a un proxy backend, cómo integrar ANMAT) — eso corresponde a la fase de diseño de la nueva plataforma.
