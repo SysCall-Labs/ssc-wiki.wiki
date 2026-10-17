@@ -35,7 +35,7 @@ Revisa y decide sobre órdenes médicas, pedidos institucionales y cotizaciones.
 
 - [Medicamentos Crónicos → Paso 2: Autorización](Flujo-Medicamentos-Cronicos#2-autorización-total-parcial-o-rechazo)
 - [Medicamentos Institucionales → Paso 2: Revisión](Flujo-Medicamentos-Institucionales#2-revisión)
-- [Auditoría de Cotizaciones → Pasos 2 y 3](Flujo-Auditoria-Cotizaciones#2-auditoría--manual)
+- [Auditoría de Cotizaciones → Pasos 2 y 3](Flujo-Auditoria-Cotizaciones#2-auditoría-manual)
 
 **Interfaz:** `ssc-frontend`, ruta `/auditor/requests`.
 
@@ -59,7 +59,7 @@ Institución (hospital, clínica) que genera pedidos institucionales para su pro
 - [Medicamentos Institucionales → Paso 1: Creación del pedido institucional](Flujo-Medicamentos-Institucionales#1-creación-del-pedido-institucional)
 - [Convenio Unión Personal → Actores](Flujo-Convenio-Union-Personal#actores) (como "farmacia")
 
-**Interfaz:** `ssc-frontend`, ruta `/efector/requests` (ver inconsistencia de rutas anotada en [ssc-api-go](Sistema-ssc-api-go) y en [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales#notas--pendientes-conocidos-as-is)).
+**Interfaz:** `ssc-frontend`, ruta `/efector/requests` (ver inconsistencia de rutas anotada en [ssc-api-go](Sistema-ssc-api-go) y en [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales#notas-pendientes-conocidos-as-is)).
 
 ---
 

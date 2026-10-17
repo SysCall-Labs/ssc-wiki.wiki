@@ -29,7 +29,7 @@ Mapeo as-is de los flujos de datos médicos/PII actuales contra dominios de cont
 
 ## ANMAT — requisito regulatorio adicional (no es ISO 27001)
 
-El **Sistema Nacional de Trazabilidad de Medicamentos** de ANMAT (Disposición 3683/2011 y sucesoras; IFAs según Disp. 10564/2016) es un requisito **legal obligatorio en Argentina** para cualquier sistema que dispense medicamentos — identificado mediante código **CUFE** por establecimiento, reportado por WebService o carga manual. Existe además un régimen de trazabilidad separado para **productos médicos** (prótesis/implantes), relevante para el gap de modelado ya señalado en [Provisión de Prótesis](Flujo-Provision-Protesis#notas--pendientes-conocidos-as-is).
+El **Sistema Nacional de Trazabilidad de Medicamentos** de ANMAT (Disposición 3683/2011 y sucesoras; IFAs según Disp. 10564/2016) es un requisito **legal obligatorio en Argentina** para cualquier sistema que dispense medicamentos — identificado mediante código **CUFE** por establecimiento, reportado por WebService o carga manual. Existe además un régimen de trazabilidad separado para **productos médicos** (prótesis/implantes), relevante para el gap de modelado ya señalado en [Provisión de Prótesis](Flujo-Provision-Protesis#notas-pendientes-conocidos-as-is).
 
 **Ninguno de los 4 sistemas revisados en esta wiki muestra evidencia de integración con el sistema de trazabilidad de ANMAT.** Esto es un hallazgo relevante para la fase de diseño de la nueva plataforma: cualquier módulo que dispense medicamentos a afiliados debería contemplar esta integración para operar de forma legal.
 

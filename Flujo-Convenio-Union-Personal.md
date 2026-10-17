@@ -17,7 +17,7 @@ La integración es vía **SOAP, protocolo CA_V20**, con tres operaciones de nego
 | **Unión Personal (sistema externo)** | Resuelve las transacciones SOAP (ELG, AP, ATR) y es la autoridad de elegibilidad/autorización. |
 | **SISCON / Global Médica (administrador)** | Opera el sistema (`siscon2_prod`), gestiona anulaciones, auditoría y configuración del ambiente SOAP (test/producción). |
 
-> Nota de terminología: en este flujo se usa "farmacia" como el actor operativo, equivalente conceptual al rol "Efector/Prestador" documentado en [Roles y Actores](Roles-y-Actores#efector--prestador).
+> Nota de terminología: en este flujo se usa "farmacia" como el actor operativo, equivalente conceptual al rol "Efector/Prestador" documentado en [Roles y Actores](Roles-y-Actores#efector-prestador).
 
 ## Pasos del proceso (end-to-end)
 
