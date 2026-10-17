@@ -92,7 +92,7 @@ Implementación concreta:
 | Afiliado | **Persona global** con una afiliación por cada obra social que lo cubre (✅ decidido 2026-10-16). Ver la misma sección. |
 | Proveedor / droguería | **Participante global.** Ve solo las solicitudes de cotización que un tenant le publicó, y solo los datos mínimos para cotizar (sin diagnóstico ni datos de identidad del paciente). |
 | Efector / prestador | Global, con vínculos (`convenios`) a uno o varios tenants. |
-| Convenio entre obras sociales | Relación explícita entre dos tenants, con permisos acotados (ver [Mejoras de Flujos](Mejoras-de-Flujos#3-motor-de-convenios-generalizado)). El caso pertenece al tenant que paga. |
+| Convenios | Tres tipos, todos propiedad del tenant (✅ decidido 2026-10-16): **cobertura** entre obras sociales (el caso pertenece al tenant que paga), **comercial** con proveedores (bandas de descuento por tipo de medicamento, precio fijo, topes) y **prestacional** con efectores. Los términos los ven solo las partes. Ver [Mejoras de Flujos](Mejoras-de-Flujos#3-motor-de-convenios-generalizado). |
 | Gerenciadora (ej. Global Médica) | Usuario con **membresía en varios tenants**; elige el tenant activo en la sesión. Nunca ve datos de dos obras sociales mezclados. |
 
 ### Usuarios en varias obras sociales (✅ decidido 2026-10-16)
@@ -214,7 +214,7 @@ Cómo se usa:
   1. **Nacional:** obligaciones legales (receta electrónica con CUIR, trazabilidad ANMAT). Son un piso: ningún nivel inferior las puede desactivar.
   2. **Provincial:** normativa de la jurisdicción donde ocurre la prestación.
   3. **Obra social:** cobertura, vademécum, nomenclador, topes y circuitos de aprobación, con variantes por provincia si la obra social es nacional.
-  4. **Convenio:** condiciones particulares entre dos obras sociales o con un prestador.
+  4. **Convenio:** condiciones particulares entre dos obras sociales (cobertura), con un proveedor (precio: bandas de descuento por artículo, principio activo, acción farmacológica, patología o laboratorio) o con un prestador.
 
   El nivel más específico gana, salvo que contradiga un piso legal. El registro de decisión guarda qué versión de cada nivel se aplicó.
 - Puntos de decisión explícitos en el dominio: elegibilidad, cobertura, circuito de aprobación, selección de cotización, validación de entrega.

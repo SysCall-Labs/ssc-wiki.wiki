@@ -50,11 +50,23 @@ Flujo actual: [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales)
 **Mejoras:**
 
 1. **Reposición automática por punto de pedido.** Con el inventario que ya existe en `ssc-api-go` (lotes, movimientos), se calcula el consumo y se genera un borrador de pedido cuando un artículo cae bajo su mínimo. Es la misma idea que el módulo de Planejamento de Bionexo, que declara un 32% menos de compras de emergencia.
-2. **Pedidos contra contrato.** Si el artículo tiene precio acordado con un proveedor (acuerdo marco), el pedido sale directo a ese proveedor, sin cotización.
+2. **Pedidos contra convenio.** Si el artículo tiene un convenio comercial vigente con un proveedor (banda de descuento, precio fijo o acuerdo marco), el pedido sale directo a ese proveedor al precio calculado, sin cotización. Ver [convenios comerciales](#32-convenios-comerciales-con-proveedores-bandas-de-descuento).
 3. **Circuito de aprobación por montos.** Aprobación automática hasta un umbral por categoría; arriba, una o dos firmas según el monto.
 4. **Pedido consolidado** entre efectores del mismo tenant para mejorar el precio.
 
 ## 3. Motor de convenios generalizado
+
+Hay **tres tipos de convenio**, y hoy cada uno está resuelto por separado:
+
+| Tipo | Entre | Qué regula | Dónde está hoy |
+|---|---|---|---|
+| Cobertura | Obra social ↔ obra social | Elegibilidad y autorización de prestaciones (alto costo) | `up_*` en `siscon`, `upcn_consumos` y `osplad_consumos` en `drogueria` |
+| **Comercial** | Obra social ↔ proveedor | Precios: bandas de descuento por tipo de medicamento, precio fijo, topes de presupuesto | `banda_descuentos` y `banda_descuentos24` en `siscon`; `convenios` + `articulos_convenio` en `drogueria` |
+| Prestacional | Obra social ↔ efector/farmacia | Qué prestaciones hace y en qué condiciones | Implícito en el flujo UP (farmacias) |
+
+Los tres comparten estructura (partes, vigencia, condiciones, consumo contra topes) y se modelan como un único módulo con tres variantes. Las condiciones de todos se evalúan en el nivel **Convenio** del motor de reglas ([Arquitectura](Arquitectura-Sugerida#2-motor-de-reglas)).
+
+### 3.1 Convenios de cobertura entre obras sociales
 
 Flujo actual: [Convenio Unión Personal](Flujo-Convenio-Union-Personal), implementado aparte, y el mismo patrón repetido para UPCN y OSPLAD en otras bases ([Panorama de Datos](Panorama-de-Datos)).
 
@@ -65,6 +77,42 @@ Flujo actual: [Convenio Unión Personal](Flujo-Convenio-Union-Personal), impleme
 - **Elegibilidad y aprobación encadenadas automáticamente:** si la elegibilidad da OK y las reglas del convenio se cumplen, se pide la autorización sin que la farmacia tenga que apretar otro botón.
 - Conciliación automática: cada consumo aprobado (`IDAUT`) se cruza con la validación de entrega y con la facturación. Lo que no cierra va a una bandeja de diferencias.
 - Sumar un convenio nuevo pasa a ser **configuración más un adaptador**, no una tabla nueva por cliente.
+
+### 3.2 Convenios comerciales con proveedores (bandas de descuento)
+
+**Cómo es hoy:**
+- `siscon.banda_descuentos` (~1.000 filas) asigna un % de descuento por artículo, con principio activo, acción farmacológica, laboratorio y patología. **No dice con qué proveedor ni para qué obra social es**, ni tiene vigencia.
+- Para actualizar las bandas se copió la tabla entera (`banda_descuentos24`), y la pantalla de administración usa la copia. Es versionado por copia.
+- `siscon.proveedores_convenio` guarda los términos del convenio como texto libre (`convenio`, `tipo`, `fecha_inicio` como `varchar`).
+- `drogueria` lo tiene mejor resuelto: `convenios` (cliente, desde/hasta, presupuesto, unidades) y `articulos_convenio` (descuento por artículo, marca, familia o grupo).
+
+**Mejora:**
+
+1. **Convenio comercial como entidad del tenant:** obra social, proveedor, vigencia, estado, provincias donde aplica, presupuesto y tope de unidades opcionales.
+2. **Condiciones con alcance por "tipo de medicamento":** cada condición elige a qué aplica, de lo más específico a lo más general:
+
+   | Alcance | Ejemplo |
+   |---|---|
+   | Artículo / presentación | Un producto puntual |
+   | Principio activo (IFA) | Todo lo que contenga esa droga |
+   | Acción farmacológica | Antihipertensivos, oncológicos |
+   | Patología | Medicación para la patología X |
+   | Laboratorio | Todo un laboratorio |
+   | Familia / grupo / marca | Agrupaciones del catálogo |
+
+   y qué beneficio da: % de descuento sobre el precio de referencia, precio fijo, o bonificación por volumen.
+3. **Precedencia:** si varias condiciones aplican, gana la más específica (artículo antes que IFA, IFA antes que laboratorio). El motor de reglas devuelve el precio calculado y **qué condición lo produjo**.
+4. **Precio de referencia con fecha:** el descuento se aplica sobre el precio de lista vigente al día de la dispensa, y el sistema guarda ese precio en el momento de la decisión. Con precios que cambian seguido, sin esta foto no se puede conciliar después.
+5. **Versionado por vigencia**, no por copia de tablas: una banda nueva es una versión nueva con fecha desde.
+6. **Confidencialidad:** los términos los ven solo la obra social y ese proveedor. Ningún otro proveedor ve las bandas de otro, y los precios negociados por una obra social no se usan para otra. Si en el futuro se ofrece un índice de precios de referencia (como hace Bionexo), solo con datos agregados y anónimos.
+
+**Efecto en los flujos:**
+
+- **Pedido contra convenio:** si el artículo está cubierto por un convenio vigente con presupuesto disponible, el pedido sale directo a ese proveedor al precio calculado, sin cotización ([institucionales](#2-medicamentos-institucionales-efectores) y [crónicos](#1-medicamentos-crónicos)).
+- **Cotización:** si se cotiza igual, el precio del convenio es el techo. Una cotización por encima se marca automáticamente ([auditoría de cotizaciones](#5-auditoría-de-cotizaciones)).
+- **Facturación:** se verifica que el precio facturado sea el de lista a la fecha menos la banda correspondiente. Las diferencias van a una bandeja.
+- **Consumo:** seguimiento contra presupuesto y unidades, con alerta al acercarse al tope.
+- El proveedor ve en una sola bandeja sus convenios con cada obra social. Como con el médico, ve solo lo que le corresponde como parte.
 
 ## 4. Prótesis / OPME (módulo nuevo)
 
@@ -86,7 +134,7 @@ Flujo actual: [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones). Hoy el
 **Mejoras:**
 
 1. **Cálculo automático de los cinco criterios** que hoy se tildan a mano:
-   - *Precio razonable:* contra precio histórico propio y referencia de mercado.
+   - *Precio razonable:* primero contra el **convenio comercial** vigente con ese proveedor (es el techo), después contra precio histórico propio y referencia de mercado.
    - *Tiempo de entrega aceptable:* contra la urgencia de la orden.
    - *Proveedor confiable:* score con historial de entregas a tiempo, devoluciones e ítems no `GOOD` (los datos ya existen en `materialdelivery`).
    - *Documentación completa:* checklist por tipo de producto.
@@ -123,7 +171,7 @@ En el piloto de SSC-Agents las solicitudes llegaban por email con fotos de Whats
 |---|---|---|
 | Crónicos (renovación) | Autorización manual mes a mes | Carril automático mientras el plan no cambie |
 | Institucionales | Cotización por cada pedido | Reposición automática + pedidos contra contrato |
-| Convenios | Un desarrollo por obra social | Un módulo + un adaptador por contraparte |
+| Convenios | Un desarrollo por obra social; bandas de descuento sin proveedor ni vigencia | Un módulo para cobertura, comerciales y prestacionales; pedido directo al precio de convenio |
 | Prótesis | Texto libre, sin trazabilidad | Módulo OPME con SLA y trazabilidad ANMAT |
 | Auditoría de cotizaciones | 5 criterios a mano en todas | Criterios calculados + aprobación automática bajo umbral |
 | Entrega | Carga manual | Escaneo GTIN + informe a ANMAT |

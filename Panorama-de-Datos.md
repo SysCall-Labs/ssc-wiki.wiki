@@ -21,6 +21,8 @@ Esquema consistente con el sistema Laravel ya documentado. Tablas más voluminos
 | `up_consumos`, `up_transacciones_soap` | 212 / 1.318 | Tablas del módulo [Convenio Unión Personal](Flujo-Convenio-Union-Personal) — `up_consumos` tiene columnas de PII (afiliado, apellidos, nombres, plan, localidad, provincia, edad). |
 | `afiliados_convenio_up`, `up_solicitudes`, `up_validaciones_entrega`, `up_entregas`, `up_elegibilidad`, `up_autorizacion_previa` | 0 filas | Tablas del flujo UP **reestructurado** (ver [Convenio Unión Personal](Flujo-Convenio-Union-Personal)) — existen en el esquema pero sin datos, consistente con que la reestructuración propuesta en `FLUJO_CONVENIO_UP_REESTRUCTURADO.md` parece no estar en uso productivo todavía. |
 | `proveedores_protesis` | 0 filas | **Hallazgo relevante**: existe una tabla dedicada a proveedores de prótesis en el esquema de `siscon`, sin datos — contrasta con el gap de modelado ya señalado en [Provisión de Prótesis](Flujo-Provision-Protesis), donde se observó que `ssc-api-go` no tiene un módulo propio de prótesis. Esto sugiere que `siscon2_prod` sí contempló prótesis como categoría propia a nivel de datos, aunque no se haya profundizado en su uso. |
+| `banda_descuentos` / `banda_descuentos24` | 981 / 1.076 | **Convenio comercial con proveedores**: % de descuento por artículo, con principio activo, acción farmacológica, laboratorio y patología. Sin proveedor, sin obra social y sin vigencia; la versión 2024 es una copia de la tabla. Ver [Mejoras de Flujos → Convenios comerciales](Mejoras-de-Flujos#32-convenios-comerciales-con-proveedores-bandas-de-descuento). |
+| `proveedores_convenio` | 3 | Términos del convenio con el proveedor como texto libre (`convenio`, `tipo`, fechas como `varchar`). |
 | `cms_*` (logs, notifications, menus, users, privileges) | variable | Tablas del framework de administración (CRUDBooster) — no son dominio de negocio. |
 
 ## `drogueria`
@@ -36,7 +38,7 @@ Tablas más voluminosas:
 | `entregastomadas`, `envios_domicilios` | 111.793 / 97.944 | Entregas — análogo a [Entrega e Inventario](Flujo-Entrega-Inventario), con la particularidad de "envíos a domicilio" (entrega directa al paciente/cliente final). |
 | `upcn_consumos` | 47.095 | Consumos bajo convenio **UPCN** (Unión Personal Civiles de la Nación) — un convenio distinto al de Unión Personal documentado en `siscon2_prod`/[Convenio Unión Personal](Flujo-Convenio-Union-Personal), mismo patrón de negocio (obra social + alto costo) con otra contraparte. |
 | `osplad_consumos` | 731 | Consumos bajo convenio con OSPLAD (otra obra social) — mismo patrón, tercera contraparte distinta. |
-| `articulos_convenio` | 4.206 | Catálogo de artículos específico por convenio. |
+| `convenios` / `articulos_convenio` | 16 / 4.206 | **Convenios comerciales mejor estructurados que en `siscon`**: cliente, vigencia desde/hasta, presupuesto y tope de unidades; descuento por artículo, marca, familia o grupo. |
 | `licitaciones_pedidos` | 1.386 | Pedidos derivados de licitaciones. |
 
 **Hallazgo relevante**: la existencia de `upcn_consumos` y `osplad_consumos` junto a `up_consumos` (en `siscon`) sugiere que el patrón "convenio con otra obra social para alto costo" documentado en [Convenio Unión Personal](Flujo-Convenio-Union-Personal) **se repite con al menos 3 contrapartes distintas** (Unión Personal, UPCN, OSPLAD) — relevante para la fase de diseño: el flujo documentado no es un caso único, es un patrón recurrente que vale la pena generalizar.

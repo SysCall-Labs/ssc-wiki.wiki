@@ -12,7 +12,7 @@ El recurso más caro de SSC hoy no es la infraestructura, es **el tiempo del equ
 | Feature freeze en `siscon2_prod`: solo correcciones | Cada feature nueva en Laravel es deuda que después hay que migrar. |
 | SSC-Agents se reescribe como worker dentro de `ssc-core` | Se elimina el framework genérico y la SQLite paralela; se conservan prompts, nomenclador, normativa y formato de dictamen. |
 | Un catálogo maestro de artículos | Reemplaza las tres copias de `articulos` (siscon, drogueria, zafiro). |
-| Un módulo de convenios | Reemplaza `up_*`, `upcn_*` y `osplad_*`. |
+| Un módulo de convenios | Reemplaza `up_*`, `upcn_*` y `osplad_*` (cobertura) y `banda_descuentos*`, `proveedores_convenio`, `articulos_convenio` (comerciales). |
 | Un solo Postgres con RLS | En lugar de una base por cliente. |
 | Monolito + workers en el mismo binario | Un pipeline de deploy, un set de métricas. |
 
@@ -50,6 +50,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 | 2026-10-16 | **Jurisdicciones iniciales: La Rioja y Santiago del Estero.** | Solo estas dos provincias se cargan como jurisdicciones activas. El modelo sigue preparado para sumar más sin cambios de esquema. |
 | 2026-10-16 | **Ninguna provincia exige hoy que los datos se alojen en su territorio.** | No se necesita una base por provincia. Sigue vigente la restricción nacional: alojar datos fuera de Argentina es transferencia internacional (Ley 25.326), a validar con legal. |
 | 2026-10-16 | **Un médico puede trabajar con muchas obras sociales y un afiliado puede tener más de una.** | Médico y persona son identidades globales; cartilla y afiliación son por obra social. Cada orden pertenece a la obra social que la cubre. Duplicados entre obras sociales se detectan con una verificación que solo responde sí/no. Detalle en [Arquitectura](Arquitectura-Sugerida#médicos-y-afiliados-en-varias-obras-sociales--decidido-2026-10-16). |
+| 2026-10-16 | **Los convenios también son entre obra social y proveedor** (ej. bandas de descuento por tipo de medicamento). | Tres tipos de convenio (cobertura, comercial, prestacional) en un solo módulo. Las bandas se definen por artículo, principio activo, acción farmacológica, patología o laboratorio, con vigencia y precedencia. Detalle en [Mejoras de Flujos](Mejoras-de-Flujos#32-convenios-comerciales-con-proveedores-bandas-de-descuento). |
 
 ### Preguntas que abre esta decisión
 
