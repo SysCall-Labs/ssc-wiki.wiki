@@ -31,7 +31,7 @@ Optimización de infraestructura y de costo de IA:
 
 Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas-que-hay-que-contestar-antes-de-escribir-más-código):
 
-- Modelo de negocio: quién paga y cuánto.
+- Modelo de negocio: quién paga y cuánto. **Propuesta** en [Costos y Estrategia](Costos-y-Estrategia-Competitiva#4-estrategia-de-precios-sugerida): cuota por afiliado más implementación, gratis para farmacias.
 - Sistema que sobrevive (propuesta: `ssc-api-go` como base de `ssc-core`).
 - Emitir o consumir recetas electrónicas (propuesta: consumir, ver [Arquitectura](Arquitectura-Sugerida#4-integraciones-puertos-y-adaptadores)).
 - ~~Definición de tenant~~ → **decidido** (ver abajo). Pendiente: modelo de participantes globales y acceso de gerenciadoras.
@@ -51,6 +51,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 | 2026-10-16 | **Jurisdicciones iniciales: La Rioja y Santiago del Estero.** | Solo estas dos provincias se cargan como jurisdicciones activas. El modelo sigue preparado para sumar más sin cambios de esquema. |
 | 2026-10-16 | **Ninguna provincia exige hoy que los datos se alojen en su territorio.** | No se necesita una base por provincia. Sigue vigente la restricción nacional: alojar datos fuera de Argentina es transferencia internacional (Ley 25.326), a validar con legal. |
 | 2026-10-16 | **Un médico puede trabajar con muchas obras sociales y un afiliado puede tener más de una.** | Médico y persona son identidades globales; cartilla y afiliación son por obra social. Cada orden pertenece a la obra social que la cubre. Duplicados entre obras sociales se detectan con una verificación que solo responde sí/no. Detalle en [Arquitectura](Arquitectura-Sugerida#médicos-y-afiliados-en-varias-obras-sociales--decidido-2026-10-16). |
+| 2026-10-16 | **MVP con 5 desarrolladores sobre una VM de DigitalOcean (8 GB RAM, 120 GB).** | Alcanza para el piloto si se suman backups fuera de la VM, staging y modo contingencia del validador. Región a revisar por la Ley 25.326. Detalle en [Costos y Estrategia](Costos-y-Estrategia-Competitiva). |
 | 2026-10-16 | **SSC digitaliza los procesos con el mínimo esfuerzo para la obra social.** | SSC es el validador ante las farmacias y arma presentaciones, integraciones y reportes. La obra social aporta padrón, parámetros de plan, cartilla, convenios y auditores para casos dudosos. Detalle en [Mejoras de Flujos](Mejoras-de-Flujos#principio-la-obra-social-hace-lo-mínimo--decidido-2026-10-16). |
 | 2026-10-16 | **El precio de lista viene de una integración con Alfabeta.** | Catálogo maestro global y precio de referencia con historial inmutable, sincronizado a diario. Resuelve también la clasificación ATC y SNOMED. Falta validar la licencia (multi-tenant, uso comercial, redistribución). Detalle en [Arquitectura](Arquitectura-Sugerida#integración-con-alfabeta--decidido-2026-10-16). |
 | 2026-10-16 | **Los convenios también son entre obra social y proveedor** (ej. bandas de descuento por tipo de medicamento). | Tres tipos de convenio (cobertura, comercial, prestacional) en un solo módulo. Las bandas se definen por artículo, principio activo, acción farmacológica, patología o laboratorio, con vigencia y precedencia. Detalle en [Mejoras de Flujos](Mejoras-de-Flujos#32-convenios-comerciales-con-proveedores-bandas-de-descuento). |

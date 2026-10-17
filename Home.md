@@ -52,7 +52,8 @@ Propuesta para convertir SSC en una plataforma multi-tenant (muchas obras social
 2. [Arquitectura Sugerida](Arquitectura-Sugerida) — monolito modular, RLS por tenant, motor de reglas, IA asistida, integraciones regulatorias
 3. [Mejoras de Flujos](Mejoras-de-Flujos) — automatización por carriles (automático / rechazo / humano) en cada flujo
 4. [Reportería y Analítica](Reporteria-y-Analitica) — métricas de gasto, uso, crónicos, autorizaciones, convenios y fraude; reportes regulatorios; productos de datos
-5. [Roadmap y Optimización](Roadmap-y-Optimizacion) — fases con criterios de salida y recorte de recursos
+5. [Costos y Estrategia Competitiva](Costos-y-Estrategia-Competitiva) — costo del MVP, qué falta, precios sugeridos y punto de equilibrio
+6. [Roadmap y Optimización](Roadmap-y-Optimizacion) — fases con criterios de salida y recorte de recursos
 
 Insumos:
 

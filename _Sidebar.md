@@ -31,6 +31,7 @@
 - [Arquitectura Sugerida](Arquitectura-Sugerida)
 - [Mejoras de Flujos](Mejoras-de-Flujos)
 - [Reportería y Analítica](Reporteria-y-Analitica)
+- [Costos y Estrategia](Costos-y-Estrategia-Competitiva)
 - [Roadmap y Optimización](Roadmap-y-Optimizacion)
 - [SSC-Agents](SSC-Agents-Insumo-Diseno)
 - [Aprendizajes de Zafiro](Aprendizajes-de-Zafiro)

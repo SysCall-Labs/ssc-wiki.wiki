@@ -291,6 +291,8 @@ El precio de lista y el catálogo de medicamentos vienen del **Manual Farmacéut
 
 ## 7. Infraestructura de bajo costo
 
+> **MVP (decidido 2026-10-16):** una VM de DigitalOcean con 8 GB de RAM. La tabla de abajo es el destino cuando haya más obras sociales; qué hace falta antes y cuándo crecer está en [Costos y Estrategia](Costos-y-Estrategia-Competitiva).
+
 Alineado con el pendiente que ya lista `ssc-api-go` ("empaquetado low-cost AWS"):
 
 | Pieza | Propuesta inicial | Cuándo cambiar |
