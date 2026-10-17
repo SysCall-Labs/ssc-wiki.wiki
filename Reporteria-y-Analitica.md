@@ -176,6 +176,7 @@ Reglas para cualquier dato que cruce obras sociales:
 - Solo **agregados**, con un mínimo de personas por celda (por ejemplo 10) y de **al menos 3 obras sociales** aportando, para que ninguna pueda ser deducida.
 - **Nunca** se exponen precios negociados identificables por obra social o por proveedor.
 - Requiere autorización contractual de cada obra social y validación legal bajo la Ley 25.326.
+- Si el producto muestra precios de lista, tiene que estar permitido por la licencia de Alfabeta.
 
 ## Analítica avanzada
 
@@ -214,7 +215,7 @@ flowchart LR
 
 **Aislamiento en analítica:** el token del tablero lleva el tenant de la sesión y Superset aplica un filtro por fila obligatorio. Además, las tablas analíticas tienen RLS, igual que la base operativa: si el filtro del tablero falla, la base igual no devuelve datos ajenos.
 
-**Pendiente:** la clasificación ATC necesita una fuente para mapear cada medicamento del catálogo (vía su principio activo). No está verificado si la base de precios que usan hoy (códigos Alfabeta en `siscon`) la incluye.
+**Resuelto:** la clasificación ATC y el código SNOMED vienen de Alfabeta, que los incluye por presentación ([integración](Arquitectura-Sugerida#integración-con-alfabeta--decidido-2026-10-16)). La dimensión medicamento se construye sobre el catálogo maestro, y los gastos se valorizan con el precio de lista vigente a la fecha de cada hecho. Pendiente: las DDD de la OMS no vienen en Alfabeta; se cargan aparte desde la tabla oficial ATC/DDD.
 
 ## En qué orden
 

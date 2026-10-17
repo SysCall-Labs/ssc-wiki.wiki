@@ -36,6 +36,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 - Emitir o consumir recetas electrónicas (propuesta: consumir, ver [Arquitectura](Arquitectura-Sugerida#4-integraciones-puertos-y-adaptadores)).
 - ~~Definición de tenant~~ → **decidido** (ver abajo). Pendiente: modelo de participantes globales y acceso de gerenciadoras.
 - Primera obra social piloto y su métrica de éxito. Provincias ya decididas (La Rioja y Santiago del Estero). **Propuesta de tenants piloto:** APOS (La Rioja), que ya opera en `siscon2_prod` con datos reales, e IOSEP (Santiago del Estero), donde se probó SSC-Agents. Falta confirmar y definir la métrica.
+- Contrato con Alfa Beta: licencia multi-tenant, uso del precio para cálculos comerciales y redistribución.
 - Consulta legal: Ley 25.326 (datos sensibles, transferencia internacional), ReNaPDiS, responsabilidad sobre dictámenes asistidos por IA.
 
 **Criterio de salida:** decisiones escritas en esta wiki.
@@ -50,6 +51,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 | 2026-10-16 | **Jurisdicciones iniciales: La Rioja y Santiago del Estero.** | Solo estas dos provincias se cargan como jurisdicciones activas. El modelo sigue preparado para sumar más sin cambios de esquema. |
 | 2026-10-16 | **Ninguna provincia exige hoy que los datos se alojen en su territorio.** | No se necesita una base por provincia. Sigue vigente la restricción nacional: alojar datos fuera de Argentina es transferencia internacional (Ley 25.326), a validar con legal. |
 | 2026-10-16 | **Un médico puede trabajar con muchas obras sociales y un afiliado puede tener más de una.** | Médico y persona son identidades globales; cartilla y afiliación son por obra social. Cada orden pertenece a la obra social que la cubre. Duplicados entre obras sociales se detectan con una verificación que solo responde sí/no. Detalle en [Arquitectura](Arquitectura-Sugerida#médicos-y-afiliados-en-varias-obras-sociales--decidido-2026-10-16). |
+| 2026-10-16 | **El precio de lista viene de una integración con Alfabeta.** | Catálogo maestro global y precio de referencia con historial inmutable, sincronizado a diario. Resuelve también la clasificación ATC y SNOMED. Falta validar la licencia (multi-tenant, uso comercial, redistribución). Detalle en [Arquitectura](Arquitectura-Sugerida#integración-con-alfabeta--decidido-2026-10-16). |
 | 2026-10-16 | **Los convenios también son entre obra social y proveedor** (ej. bandas de descuento por tipo de medicamento). | Tres tipos de convenio (cobertura, comercial, prestacional) en un solo módulo. Las bandas se definen por artículo, principio activo, acción farmacológica, patología o laboratorio, con vigencia y precedencia. Detalle en [Mejoras de Flujos](Mejoras-de-Flujos#32-convenios-comerciales-con-proveedores-bandas-de-descuento). |
 
 ### Preguntas que abre esta decisión
@@ -68,6 +70,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 5. Apagar el AI Auditor del navegador y rotar la API key de OpenAI que estuvo expuesta.
 6. Limpiar el README de rutas locales; despliegue en un entorno de staging real (no Docker en una laptop).
 7. Backups automáticos y prueba de restauración.
+8. **Integración con Alfabeta** y catálogo maestro con historial de precios. Va en esta fase porque el vademécum, las bandas de descuento y toda la reportería dependen de él. Antes: cerrar la licencia con Alfa Beta.
 
 **Criterio de salida:** staging multi-tenant con dos tenants de prueba que no se ven entre sí, y CI en verde.
 

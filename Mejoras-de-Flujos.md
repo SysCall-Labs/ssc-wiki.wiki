@@ -102,7 +102,7 @@ Flujo actual: [Convenio Unión Personal](Flujo-Convenio-Union-Personal), impleme
 
    y qué beneficio da: % de descuento sobre el precio de referencia, precio fijo, o bonificación por volumen.
 3. **Precedencia:** si varias condiciones aplican, gana la más específica (artículo antes que IFA, IFA antes que laboratorio). El motor de reglas devuelve el precio calculado y **qué condición lo produjo**.
-4. **Precio de referencia con fecha:** el descuento se aplica sobre el precio de lista vigente al día de la dispensa, y el sistema guarda ese precio en el momento de la decisión. Con precios que cambian seguido, sin esta foto no se puede conciliar después.
+4. **Precio de referencia con fecha:** el descuento se aplica sobre el **precio de lista de Alfabeta** vigente al día de la dispensa ([integración](Arquitectura-Sugerida#integración-con-alfabeta--decidido-2026-10-16)), y el sistema guarda ese precio en el momento de la decisión. Con precios que cambian seguido, sin esta foto no se puede conciliar después.
 5. **Versionado por vigencia**, no por copia de tablas: una banda nueva es una versión nueva con fecha desde.
 6. **Confidencialidad:** los términos los ven solo la obra social y ese proveedor. Ningún otro proveedor ve las bandas de otro, y los precios negociados por una obra social no se usan para otra. Si en el futuro se ofrece un índice de precios de referencia (como hace Bionexo), solo con datos agregados y anónimos.
 

@@ -243,9 +243,35 @@ Alternativa evaluada: tablas de decisión propias en SQL. Son más simples al pr
 | Receta electrónica | Entrante | Recomendación inicial: **consumir** recetas de plataformas inscriptas en ReNaPDiS y referenciar el CUIR, en lugar de emitirlas. Emitir obliga a registrarse en ReNaPDiS como plataforma. |
 | ANMAT SNT (medicamentos) y SNT-PM (productos médicos) | Saliente | Informar dispensa e implantación. Requiere GTIN/serie por unidad entregada. |
 | FHIR AR Core | Ambas | Modelar órdenes, pacientes y dispensas mapeables a recursos FHIR R4 (guía AR.FHIR.CORE), para hablar con el bus de interoperabilidad nacional cuando se requiera. |
+| **Alfabeta** (Manual Farmacéutico Digital) | Entrante | Catálogo maestro de medicamentos y **precio de lista de referencia** (✅ decidido 2026-10-16). Ver [abajo](#integración-con-alfabeta--decidido-2026-10-16). |
 | Ingesta email/WhatsApp | Entrante | Las solicitudes que hoy llegan por mail (como en el piloto de SSC-Agents) se convierten en casos estructurados con adjuntos en object storage. |
 
 Todos los adaptadores son workers con reintentos, idempotencia y su propio registro de transacciones (como hoy `up_transacciones_soap`).
+
+### Integración con Alfabeta (✅ decidido 2026-10-16)
+
+El precio de lista y el catálogo de medicamentos vienen del **Manual Farmacéutico Digital** de Alfa Beta. Según su sitio, la base:
+
+- Tiene un **código Alfabeta único por presentación**, que ya usan obras sociales, farmacias, prepagas y mandatarias. `siscon2_prod` ya trabaja con estos códigos (`CodigosAlfabetaPermitidos.php`).
+- Incluye **precio sugerido al público**, presentaciones, número de troquel, **código de barras**, composición y acción terapéutica, **clasificación ATC** y **código SNOMED**.
+- Se actualiza **al menos una vez por día hábil**.
+- Se accede por **API REST, web service SOAP o archivo de texto plano**.
+
+**Diseño del adaptador:**
+
+1. **Sincronización diaria** por API REST, con el archivo plano como respaldo si la API falla. Cada corrida guarda el lote crudo recibido.
+2. **Catálogo maestro global** (no pertenece a ninguna obra social): presentación por código Alfabeta, troquel, código de barras (GTIN), principio activo, acción terapéutica, ATC, SNOMED, laboratorio, forma farmacéutica y tamaño de envase. Reemplaza las tres copias actuales (`siscon.articulosZafiro`, `drogueria.articulos`, `zafiro.articulos`); las de `drogueria` y `zafiro` se mapean por código de barras o troquel.
+3. **Historial de precios inmutable:** cada precio es una fila nueva con `vigencia_desde` y el lote de sincronización de origen. Nunca se sobreescribe. Cualquier cálculo (banda de descuento, cumplimiento de convenio, gasto) busca el precio vigente a la fecha del hecho y guarda qué versión usó.
+4. **Control de calidad antes de publicar:** si un lote trae cambios anómalos (por ejemplo, una proporción muy alta de precios que cambian mucho de golpe, o desaparecen muchos productos), queda retenido para revisión en lugar de impactar en convenios y facturación.
+5. **Eventos de cambio** (`catalog.price_changed`, `catalog.product_added`, `catalog.product_discontinued`) que disparan avisos: convenios afectados, planes crónicos con un producto discontinuado, vademécum a revisar.
+6. Las obras sociales arman su **vademécum** referenciando códigos Alfabeta; el motor de reglas evalúa cobertura por código, principio activo o grupo ATC.
+
+**A validar en el contrato con Alfa Beta antes de construir:**
+
+- **Licencia multi-tenant:** si una suscripción alcanza para una plataforma que da servicio a varias obras sociales, o si hace falta una licencia de integrador o una por obra social.
+- **Uso del precio para cálculos comerciales:** los términos de su app aclaran que ahí el precio sugerido es orientativo y no para transacciones comerciales. Hay que confirmar qué permite la licencia de la base de datos para calcular bandas, conciliar facturación y auditar precios.
+- **Redistribución:** si se puede mostrar el precio a proveedores, efectores y afiliados, y si se puede usar en productos de datos agregados ([Reportería](Reporteria-y-Analitica#productos-de-datos-para-el-mercado)).
+- Formato y frecuencia exactos de la API, límites de uso y SLA.
 
 ## 5. Datos y eventos
 
@@ -253,7 +279,7 @@ Todos los adaptadores son workers con reintentos, idempotencia y su propio regis
 - **Corrección pendiente:** el relay no debe marcar como procesado un evento sin handler. Tiene que fallar ruidosamente.
 - **Adjuntos** (recetas, estudios, fotos) en object storage cifrado, con URLs firmadas de corta duración. Nunca en la base.
 - **Analítica** sobre una réplica de lectura, alimentada por eventos, con modelo dimensional, capa de métricas y tableros embebidos con aislamiento por obra social. Un motor columnar recién cuando la réplica no alcance. Detalle en [Reportería y Analítica](Reporteria-y-Analitica).
-- **Catálogo maestro único:** un catálogo de artículos con GTIN, código Alfabeta e IFA, que reemplaza las tres copias actuales (`siscon.articulosZafiro`, `drogueria.articulos`, `zafiro.articulos`).
+- **Catálogo maestro único** alimentado por Alfabeta, con historial de precios inmutable (ver [Integración con Alfabeta](#integración-con-alfabeta--decidido-2026-10-16)).
 
 ## 6. Seguridad y compliance por diseño
 
