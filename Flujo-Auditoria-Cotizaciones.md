@@ -1,5 +1,7 @@
 # Flujo: Auditoría de Cotizaciones
 
+> 🚀 **Mejora propuesta (to-be):** ver [Auditoría de cotizaciones](Mejoras-de-Flujos#5-auditoría-de-cotizaciones) en Mejoras de Flujos.
+
 ## Contexto
 
 Una vez que una orden médica ([Medicamentos Crónicos](Flujo-Medicamentos-Cronicos)) o un pedido institucional ([Medicamentos Institucionales](Flujo-Medicamentos-Institucionales), que también cubre [Prótesis](Flujo-Provision-Protesis) vía `itemType=equipment`) queda aprobado y disponible para cotización, los proveedores presentan cotizaciones que deben ser auditadas (manual o con apoyo de IA) antes de aprobarse para entrega.

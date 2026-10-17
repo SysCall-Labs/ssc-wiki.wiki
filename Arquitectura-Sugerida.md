@@ -1,0 +1,177 @@
+# Arquitectura Sugerida
+
+> Fase **to-be**. Propuesta de arquitectura objetivo para SSC como plataforma multi-tenant de provisión de medicamentos y prótesis. Responde a los problemas del [Roast](Roast-Analisis-Critico). Es una propuesta para discutir, no una decisión tomada.
+
+## Principios
+
+1. **Un solo sistema.** [ssc-api-go](Sistema-ssc-api-go) es la base: ya tiene las mejores decisiones (outbox, inventario inmutable, deny-by-default). `ssc-api` se archiva; `siscon2_prod` se reemplaza módulo por módulo.
+2. **Monolito modular, no microservicios.** Un binario Go con módulos de dominio aislados, más workers que consumen eventos. Microservicios recién cuando un módulo tenga carga o equipo propio. Con un equipo chico, cada servicio extra es un costo operativo sin retorno.
+3. **Tenant desde la primera tabla.** La obra social es el límite de aislamiento, aplicado por la base de datos y no solo por el código.
+4. **Reglas como datos, no como código.** Cobertura, vademécum, topes y circuitos de aprobación se configuran por tenant y se versionan.
+5. **Las reglas deciden; la IA asiste.** Toda decisión automática sale de una regla determinística y auditable. La IA prepara, resume y sugiere, y un humano firma.
+6. **Interoperar con lo que ya es obligatorio.** Receta electrónica (ReNaPDiS/CUIR), ANMAT y FHIR AR Core se tratan como integraciones de primera clase, no como extras.
+
+## Vista general
+
+```mermaid
+flowchart LR
+    subgraph Canales
+        WEB[ssc-frontend<br/>React]
+        EXT[APIs externas<br/>obras sociales / prestadores]
+        MAIL[Email / WhatsApp<br/>ingesta de solicitudes]
+    end
+
+    subgraph Core["ssc-core (monolito modular Go)"]
+        API[API HTTP + Auth/RBAC<br/>contexto de tenant]
+        DOM[Módulos de dominio<br/>órdenes · pedidos · convenios · cotizaciones<br/>auditoría · OPME · entregas · inventario]
+        RULES[Motor de reglas<br/>GoRules ZEN embebido]
+        OUTBOX[(Outbox)]
+    end
+
+    subgraph Workers
+        RELAY[Outbox relay]
+        AGENTS[SSC-Agents<br/>asistencia de auditoría]
+        INTEG[Adaptadores de integración]
+        NOTIF[Notificaciones]
+        INDEX[Indexador RAG]
+    end
+
+    subgraph Datos
+        PG[(PostgreSQL<br/>RLS por tenant)]
+        VEC[(pgvector)]
+        S3[(Object storage<br/>adjuntos cifrados)]
+    end
+
+    subgraph Externos
+        UP[Unión Personal SOAP CA_V20<br/>y otros convenios]
+        REC[Plataformas de receta<br/>ReNaPDiS / CUIR]
+        ANMAT[ANMAT SNT<br/>medicamentos y productos médicos]
+        LLM[Proveedor LLM<br/>con acuerdo de datos]
+    end
+
+    WEB --> API
+    EXT --> API
+    MAIL --> INTEG
+    API --> DOM
+    DOM --> RULES
+    DOM --> PG
+    DOM --> OUTBOX
+    OUTBOX --> RELAY
+    RELAY --> AGENTS
+    RELAY --> INTEG
+    RELAY --> NOTIF
+    RELAY --> INDEX
+    INDEX --> VEC
+    AGENTS --> LLM
+    AGENTS --> VEC
+    INTEG --> UP
+    INTEG --> REC
+    INTEG --> ANMAT
+    DOM --> S3
+```
+
+## 1. Multi-tenancy
+
+**Modelo:** base compartida, columna `tenant_id` en toda tabla de negocio y **Row-Level Security** de PostgreSQL. Es el punto de partida recomendado para SaaS B2B: un solo esquema que migrar y aislamiento aplicado por el motor de base de datos aunque una query se olvide el filtro.
+
+Implementación concreta:
+
+- `tenant_id` es `NOT NULL` y forma parte de los índices compuestos de cada tabla.
+- La aplicación setea el tenant **por transacción** (`SET LOCAL app.tenant_id = ...`) desde el contexto de sesión, nunca desde el body ni de un header que mande el cliente.
+- **Trampa conocida:** el dueño de una tabla ignora RLS por defecto. La aplicación tiene que conectarse con un rol que **no** sea dueño de las tablas, y las tablas tienen que usar `FORCE ROW LEVEL SECURITY`. Si no, RLS está activado y no protege nada.
+- Tests de aislamiento obligatorios en CI: para cada tabla, un tenant no puede leer ni escribir filas de otro.
+- Si un tenant grande lo exige por contrato, se lo puede mover a una base dedicada sin cambiar el código (mismo esquema, otra conexión).
+
+**Qué es un tenant y quién cruza tenants:**
+
+| Actor | Alcance |
+|---|---|
+| Obra social | **Es el tenant.** Sus afiliados, órdenes, reglas, nomenclador y auditorías son privados. |
+| Afiliado, auditor, médico de cartilla | Pertenecen a un tenant. |
+| Proveedor / droguería | **Participante global.** Ve solo las solicitudes de cotización que un tenant le publicó, y solo los datos mínimos para cotizar (sin diagnóstico ni datos de identidad del paciente). |
+| Efector / prestador | Global, con vínculos (`convenios`) a uno o varios tenants. |
+| Convenio entre obras sociales | Relación explícita entre dos tenants, con permisos acotados (ver [Mejoras de Flujos](Mejoras-de-Flujos#3-motor-de-convenios-generalizado)). |
+
+## 2. Motor de reglas
+
+**Propuesta:** [GoRules ZEN](https://github.com/gorules/zen) embebido en el binario Go. Es open source, el núcleo está escrito en Rust con bindings nativos para Go, evalúa en microsegundos, y las reglas son tablas de decisión y grafos en JSON (formato JDM) editables con un editor visual. Encaja con el ejemplo de "motor tipo JEV" que se mencionó: reglas declarativas, fuera del código.
+
+Cómo se usa:
+
+- Cada tenant tiene un **paquete de reglas versionado** (`rule_set` con `version`, `vigencia_desde`, `estado`) guardado en Postgres.
+- Puntos de decisión explícitos en el dominio: elegibilidad, cobertura, circuito de aprobación, selección de cotización, validación de entrega.
+- Cada evaluación genera un **registro de decisión inmutable**: entrada, versión de reglas, resultado y traza. Eso responde la pregunta "¿por qué se aprobó esto?" años después.
+- Lo que hoy está hardcodeado (por ejemplo `CodigosAlfabetaPermitidos.php`) pasa a ser una tabla de decisión del tenant.
+
+Alternativa evaluada: tablas de decisión propias en SQL. Son más simples al principio, pero terminan siendo un motor de reglas casero sin editor ni trazas.
+
+## 3. Capa de IA (SSC-Agents integrado)
+
+[SSC-Agents](SSC-Agents-Insumo-Diseno) pasa de prototipo a **worker del backend**:
+
+- Se dispara por eventos (`medical_order.created`, `effector_request.created`, `quotation.created`) **solo cuando las reglas no pudieron resolver el caso**.
+- **Minimización de datos:** el agente recibe un caso seudonimizado (sin nombre ni DNI; edad, sexo, diagnóstico codificado, prácticas). La re-identificación ocurre en el backend.
+- **Salida estructurada con esquema fijo** (recomendación, riesgo, condiciones, fundamento citado, limitaciones), validada antes de persistir. Se conserva el formato de dictamen que el prototipo ya produce bien.
+- **Una corrida por versión del caso.** Si cambia la documentación, se genera una nueva versión; no se "consolidan" corridas.
+- RAG sobre **pgvector** dentro del mismo Postgres, alimentado por eventos del outbox (ya previsto en `ssc-api-go`) más el nomenclador y la normativa de cada tenant.
+- El proveedor de LLM se usa solo desde el backend, con un acuerdo de procesamiento de datos. Se apaga el AI Auditor que llama a OpenAI desde el navegador.
+- El agente usa herramientas de solo lectura: buscar en el nomenclador, ver historial del afiliado, ver decisiones previas. Nunca escribe estados de negocio.
+
+## 4. Integraciones (puertos y adaptadores)
+
+| Integración | Dirección | Nota |
+|---|---|---|
+| Convenios SOAP (Unión Personal CA_V20 y similares) | Saliente | Un adaptador por contraparte detrás de un mismo puerto `ConvenioGateway` (elegibilidad, autorización, anulación). |
+| Receta electrónica | Entrante | Recomendación inicial: **consumir** recetas de plataformas inscriptas en ReNaPDiS y referenciar el CUIR, en lugar de emitirlas. Emitir obliga a registrarse en ReNaPDiS como plataforma. |
+| ANMAT SNT (medicamentos) y SNT-PM (productos médicos) | Saliente | Informar dispensa e implantación. Requiere GTIN/serie por unidad entregada. |
+| FHIR AR Core | Ambas | Modelar órdenes, pacientes y dispensas mapeables a recursos FHIR R4 (guía AR.FHIR.CORE), para hablar con el bus de interoperabilidad nacional cuando se requiera. |
+| Ingesta email/WhatsApp | Entrante | Las solicitudes que hoy llegan por mail (como en el piloto de SSC-Agents) se convierten en casos estructurados con adjuntos en object storage. |
+
+Todos los adaptadores son workers con reintentos, idempotencia y su propio registro de transacciones (como hoy `up_transacciones_soap`).
+
+## 5. Datos y eventos
+
+- **PostgreSQL** sigue siendo la fuente de verdad y el bus de eventos (outbox). Se mantiene la decisión de `ssc-api-go`.
+- **Corrección pendiente:** el relay no debe marcar como procesado un evento sin handler. Tiene que fallar ruidosamente.
+- **Adjuntos** (recetas, estudios, fotos) en object storage cifrado, con URLs firmadas de corta duración. Nunca en la base.
+- **Analítica** sobre una réplica de lectura o vistas materializadas, no sobre la base transaccional. Un data warehouse recién cuando la réplica no alcance.
+- **Catálogo maestro único:** un catálogo de artículos con GTIN, código Alfabeta e IFA, que reemplaza las tres copias actuales (`siscon.articulosZafiro`, `drogueria.articulos`, `zafiro.articulos`).
+
+## 6. Seguridad y compliance por diseño
+
+- Cifrado en tránsito y en reposo; cifrado a nivel de campo para diagnóstico y documentos de identidad.
+- Registro de accesos a datos clínicos (quién vio qué historia y cuándo).
+- Retención configurable por tenant (las recetas archivadas exigen un mínimo de 3 años según la Res. 2214/2025).
+- **Residencia de datos:** AWS no tiene región en Argentina. Hospedar en otra región (por ejemplo, São Paulo) implica una transferencia internacional de datos personales; hay que validarla con legal contra el art. 12 de la Ley 25.326 antes de elegir región.
+- Mapeo continuo contra ISO/IEC 27001 Anexo A (ver [Seguridad y Compliance](Seguridad-y-Compliance)).
+
+## 7. Infraestructura de bajo costo
+
+Alineado con el pendiente que ya lista `ssc-api-go` ("empaquetado low-cost AWS"):
+
+| Pieza | Propuesta inicial | Cuándo cambiar |
+|---|---|---|
+| API + workers | Un contenedor (ECS Fargate o App Runner) con el mismo binario en dos modos: `api` y `worker` | Cuando un worker necesite escalar distinto |
+| Base de datos | RDS PostgreSQL chico, Multi-AZ desde el primer tenant productivo, backups automáticos | Réplica de lectura cuando la analítica moleste |
+| Frontend | S3 + CloudFront | — |
+| Vectores | pgvector en la misma RDS | Base vectorial separada solo si el volumen lo exige |
+| Reglas | Embebidas en el binario | — |
+| Observabilidad | Logs estructurados + métricas básicas de API, outbox y workers | — |
+
+Para estimar costos, usar la [calculadora de precios de AWS](https://calculator.aws/).
+
+## Qué se descarta y por qué
+
+- **Microservicios desde el día uno:** costo operativo sin equipo que lo justifique.
+- **Schema-per-tenant:** cada migración se multiplica por N tenants. Solo para tenants que lo exijan por contrato.
+- **DynamoDB:** ya descartado en `ssc-api-go` por necesidad de relaciones y transacciones.
+- **LLM decidiendo coberturas:** no es determinístico ni auditable.
+- **Mantener Laravel + NestJS + Go en paralelo:** ver [Roadmap y Optimización](Roadmap-y-Optimizacion).
+
+## Fuentes
+
+- GoRules ZEN (bindings Go): <https://github.com/gorules/zen-go>
+- RLS multi-tenant y la trampa del table owner: <https://dev.to/freddie_thompson_e0488262/multi-tenant-database-isolation-rls-schema-per-tenant-and-the-migration-wall-4og0>
+- AWS, guía multi-tenant PostgreSQL: <https://docs.aws.amazon.com/pdfs/prescriptive-guidance/latest/saas-multitenant-managed-postgresql/saas-multitenant-managed-postgresql.pdf>
+- Guía AR.FHIR.CORE: <https://guias.hl7.org.ar/site/index.html>
+- Res. 2214/2025 (receta electrónica): <https://legalcoregroup.com.ar/prescripcion-electronica-nuevas-obligaciones-para-plataformas-registradas-en-el-renapdis/>

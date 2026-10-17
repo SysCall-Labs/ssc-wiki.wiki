@@ -1,5 +1,7 @@
 # Flujo: Medicamentos Institucionales (Efectores)
 
+> 🚀 **Mejora propuesta (to-be):** ver [Medicamentos institucionales](Mejoras-de-Flujos#2-medicamentos-institucionales-efectores) en Mejoras de Flujos.
+
 ## Contexto
 
 Pedidos de medicamentos, equipamiento o insumos realizados por una **institución/efector** (hospital, clínica) para su propio stock o para un conjunto de beneficiarios — no para un afiliado puntual. En [ssc-api-go](Sistema-ssc-api-go) corresponde a la entidad **`EffectorRequest`** (pedido institucional de efectores), que se distingue de [Medicamentos Crónicos](Flujo-Medicamentos-Cronicos) (`MedicalOrder`, siempre atada a un afiliado) por estar asociada a `EffectorID` y tener campos propios de contexto institucional (`InstitutionDepartment`, `EstimatedBeneficiaries`, `InstitutionalJustification`).

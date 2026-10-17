@@ -41,7 +41,7 @@ A nivel de caso completo: resumen ejecutivo tabulado, recomendación general, ri
 
 SSC-Agents **no está integrado hoy** con [ssc-api-go](Sistema-ssc-api-go) ni [ssc-frontend](Sistema-ssc-frontend) — es un prototipo independiente, probado sobre el caso IOSEP, con su propia base de datos (`vada-auditor.db`, SQLite) separada de PostgreSQL (fuente de verdad de `ssc-api-go`). La intención expresada es evaluar su implementación **dentro de** SSC como motor de asistencia a la auditoría médica.
 
-Esto es conceptualmente análogo al **AI Auditor** ya documentado en [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones#3-auditoría-asistida-por-ia-ai-auditor) de `ssc-frontend` (que llama a OpenAI para sugerir aprobación/rechazo de cotizaciones) — pero SSC-Agents es un agente más estructurado y con dominio propio (nomenclador + normativa + persistencia de dictámenes), no una llamada directa a un LLM genérico desde el frontend.
+Esto es conceptualmente análogo al **AI Auditor** ya documentado en [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones#3-auditoría--asistida-por-ia-ai-auditor) de `ssc-frontend` (que llama a OpenAI para sugerir aprobación/rechazo de cotizaciones) — pero SSC-Agents es un agente más estructurado y con dominio propio (nomenclador + normativa + persistencia de dictámenes), no una llamada directa a un LLM genérico desde el frontend.
 
 ## Preguntas abiertas para la fase de diseño (no se resuelven en esta página)
 
@@ -54,4 +54,4 @@ Esto es conceptualmente análogo al **AI Auditor** ya documentado en [Auditoría
 ## Notas / pendientes conocidos
 
 - Esta página se basa en explorar un repositorio de backup (`cerkvenihaxel/hermes-backup`) con workspaces de ejecuciones reales del agente — no en documentación formal de diseño del propio SSC-Agents (no se encontró un README o spec propio del proyecto en ese repo).
-- Fuera de alcance de esta página: cualquier decisión de diseño de integración — queda explícitamente para la fase de diseño de la nueva plataforma, tal como se definió en el alcance general de esta wiki.
+- Respuestas propuestas a las preguntas abiertas: ver [Arquitectura Sugerida → Capa de IA](Arquitectura-Sugerida#3-capa-de-ia-ssc-agents-integrado) y la crítica en [Roast → La IA](Roast-Analisis-Critico#6-la-ia-hoy-es-una-demo-no-un-auditor).

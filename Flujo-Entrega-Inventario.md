@@ -1,5 +1,7 @@
 # Flujo: Entrega e Inventario
 
+> 🚀 **Mejora propuesta (to-be):** ver [Entrega e inventario](Mejoras-de-Flujos#6-entrega-e-inventario) en Mejoras de Flujos.
+
 ## Contexto
 
 Último tramo de todos los flujos de provisión ([Crónicos](Flujo-Medicamentos-Cronicos), [Institucionales](Flujo-Medicamentos-Institucionales), [Prótesis](Flujo-Provision-Protesis)): una vez que una cotización fue aprobada en [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones), el material se programa, despacha, recibe y se refleja en el inventario del depósito correspondiente.

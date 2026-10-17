@@ -1,5 +1,7 @@
 # Flujo: Medicamentos Crónicos (Pacientes)
 
+> 🚀 **Mejora propuesta (to-be):** ver [Medicamentos crónicos](Mejoras-de-Flujos#1-medicamentos-crónicos) en Mejoras de Flujos.
+
 ## Contexto
 
 Provisión de medicamentos (y, cuando corresponde, equipamiento/insumos) prescritos a un **afiliado/paciente individual** por indicación médica — típicamente para tratamientos crónicos o prolongados. En el modelo de datos de [ssc-api-go](Sistema-ssc-api-go) esto corresponde a la entidad **`MedicalOrder`** (orden médica), que siempre está asociada a un afiliado puntual (`AffiliateID`), a diferencia del flujo [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales) que es a nivel efector/institución.

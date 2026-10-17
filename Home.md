@@ -2,7 +2,9 @@
 
 Base de conocimiento **as-is** del sistema SSC Salud: plataforma de gestión, auditoría, cotización, entrega e inventario de medicamentos y prótesis para obras sociales, médicos, auditores, proveedores y efectores/prestadores.
 
-> **Alcance de esta wiki:** documentar lo que *existe hoy* en los 4 sistemas de código (`siscon2_prod`, `ssc-api`, `ssc-api-go`, `ssc-frontend`), los flujos de negocio end-to-end, los roles/actores involucrados, y las consideraciones de seguridad de datos médicos. El diseño de la **nueva plataforma unificada** (motores de reglas, IA de agilización de procesos) es una fase posterior y **no** forma parte de este contenido.
+> **Alcance de esta wiki:** dos partes separadas.
+> - **As-is:** lo que *existe hoy* en los 4 sistemas de código (`siscon2_prod`, `ssc-api`, `ssc-api-go`, `ssc-frontend`): flujos de negocio, roles, datos y seguridad.
+> - **To-be:** la propuesta de nueva plataforma multi-tenant: análisis crítico, arquitectura sugerida, mejoras de flujos y roadmap. Ver la sección [Fase To-Be](#-fase-to-be--nueva-plataforma) al final.
 
 ---
 
@@ -42,9 +44,16 @@ Columna vertebral de la wiki — cada flujo describe el proceso end-to-end, acto
 
 ---
 
-## 🚧 Fase de Diseño — Insumos (fuera del alcance as-is)
+## 🚀 Fase To-Be — Nueva Plataforma
 
-Research exploratorio para la fase siguiente (diseño de la nueva plataforma), documentado aquí solo como insumo — no forma parte del estado actual operativo de SSC.
+Propuesta para convertir SSC en una plataforma multi-tenant (muchas obras sociales) con flujos menos manuales. Leer en este orden:
+
+1. [Roast: Análisis Crítico](Roast-Analisis-Critico) — dónde se rompe la idea hoy, con evidencia
+2. [Arquitectura Sugerida](Arquitectura-Sugerida) — monolito modular, RLS por tenant, motor de reglas, IA asistida, integraciones regulatorias
+3. [Mejoras de Flujos](Mejoras-de-Flujos) — automatización por carriles (automático / rechazo / humano) en cada flujo
+4. [Roadmap y Optimización](Roadmap-y-Optimizacion) — fases con criterios de salida y recorte de recursos
+
+Insumos:
 
 - [SSC-Agents (ex VADA Agents)](SSC-Agents-Insumo-Diseno) — prototipo de agente de IA para auditoría médica
 

@@ -26,5 +26,9 @@
 **Mercado**
 - [Contexto de Mercado](Contexto-de-Mercado)
 
-**🚧 Fase de Diseño (insumos)**
+**🚀 To-Be**
+- [Roast: Análisis Crítico](Roast-Analisis-Critico)
+- [Arquitectura Sugerida](Arquitectura-Sugerida)
+- [Mejoras de Flujos](Mejoras-de-Flujos)
+- [Roadmap y Optimización](Roadmap-y-Optimizacion)
 - [SSC-Agents](SSC-Agents-Insumo-Diseno)

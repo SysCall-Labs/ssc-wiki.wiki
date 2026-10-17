@@ -1,5 +1,7 @@
 # Flujo: Provisión de Prótesis
 
+> 🚀 **Mejora propuesta (to-be):** ver [Prótesis / OPME](Mejoras-de-Flujos#4-prótesis--opme-módulo-nuevo) en Mejoras de Flujos.
+
 ## Contexto
 
 A diferencia de [Medicamentos Crónicos](Flujo-Medicamentos-Cronicos) e [Institucionales](Flujo-Medicamentos-Institucionales), **no existe en [ssc-api-go](Sistema-ssc-api-go) ni en [ssc-frontend](Sistema-ssc-frontend) un módulo de dominio dedicado y nombrado explícitamente "prótesis"**. La provisión de prótesis/ortopedia se maneja hoy con el mismo mecanismo genérico que cualquier otro ítem no-medicamento: a través del campo `itemType = "equipment"` dentro de una `MedicalOrder` (si está atada a un afiliado puntual) o un `EffectorRequest` (si es un pedido institucional), seguido del mismo flujo de cotización, auditoría y entrega que cualquier otro material.

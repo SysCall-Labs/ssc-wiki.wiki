@@ -29,7 +29,7 @@ Mapeo as-is de los flujos de datos médicos/PII actuales contra dominios de cont
 
 ## ANMAT — requisito regulatorio adicional (no es ISO 27001)
 
-El **Sistema Nacional de Trazabilidad de Medicamentos** de ANMAT (Disposición 3683/2011 y sucesoras; IFAs según Disp. 10564/2016) es un requisito **legal obligatorio en Argentina** para cualquier sistema que dispense medicamentos — identificado mediante código **CUFE** por establecimiento, reportado por WebService o carga manual. Existe además un régimen de trazabilidad separado para **productos médicos** (prótesis/implantes), relevante para el gap de modelado ya señalado en [Provisión de Prótesis](Flujo-Provision-Protesis#notas-pendientes-conocidos-as-is).
+El **Sistema Nacional de Trazabilidad de Medicamentos** de ANMAT (Disposición 3683/2011 y sucesoras; IFAs según Disp. 10564/2016) es un requisito **legal obligatorio en Argentina** para cualquier sistema que dispense medicamentos — identificado mediante código **CUFE** por establecimiento, reportado por WebService o carga manual. Existe además un régimen de trazabilidad separado para **productos médicos** (prótesis/implantes), relevante para el gap de modelado ya señalado en [Provisión de Prótesis](Flujo-Provision-Protesis#notas--pendientes-conocidos-as-is).
 
 **Ninguno de los 4 sistemas revisados en esta wiki muestra evidencia de integración con el sistema de trazabilidad de ANMAT.** Esto es un hallazgo relevante para la fase de diseño de la nueva plataforma: cualquier módulo que dispense medicamentos a afiliados debería contemplar esta integración para operar de forma legal.
 
@@ -47,4 +47,4 @@ Este mapeo se basó en lectura de código y documentación de los 4 repos (`sisc
 
 > Dato de escala relevante: la base `siscon` tiene ~152.000 registros de afiliados con PII (documento, domicilio, teléfono, email) y las bases de droguería/Zafiro manejan movimientos de stock del orden de los millones de filas — el volumen real de datos sensibles en juego es significativamente mayor al que sugiere el código de `ssc-api-go` en aislamiento (ver [Panorama de Datos](Panorama-de-Datos)).
 
-**Explícitamente fuera de alcance de esta página**: diseño de solución para los gaps identificados (ej. cómo mover el AI Auditor a un proxy backend, cómo integrar ANMAT) — eso corresponde a la fase de diseño de la nueva plataforma.
+**Explícitamente fuera de alcance de esta página**: diseño de solución para los gaps identificados. Las propuestas están en [Arquitectura Sugerida → Seguridad y compliance por diseño](Arquitectura-Sugerida#6-seguridad-y-compliance-por-diseño) y en la [Fase 1 del Roadmap](Roadmap-y-Optimizacion#fase-1-cimientos-mientras-el-negocio-sigue-en-siscon2_prod). La obligación de receta electrónica (Ley 27.553, Res. 2214/2025, ReNaPDiS/CUIR) también aplica y se analiza en el [Roast](Roast-Analisis-Critico#5-regulación-el-elefante-en-el-quirófano).
