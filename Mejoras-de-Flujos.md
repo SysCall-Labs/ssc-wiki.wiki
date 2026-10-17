@@ -29,6 +29,23 @@ Reglas para que esto sea seguro:
 
 La métrica principal de toda esta página: **% de casos resueltos sin intervención humana** y **tiempo desde la solicitud hasta la entrega**, por tenant.
 
+## Principio: la obra social hace lo mínimo (✅ decidido 2026-10-16)
+
+SSC digitaliza el circuito **por cuenta de la obra social**. La obra social no construye ni opera validadores, integraciones con farmacias, presentaciones ni reportes: los pone SSC.
+
+| La obra social aporta | SSC se encarga |
+|---|---|
+| Padrón de afiliados (archivo o conexión a su sistema) y su actualización | Importar y validar el padrón, avisar inconsistencias |
+| Los seis parámetros de cada plan (cobertura, vademécum, topes, validez de receta, máximo por artículo, día de presentación) | Convertirlos en reglas y aplicarlas |
+| Su cartilla de médicos y prestadores | Validar matrículas y mantener la cartilla |
+| Sus convenios (con proveedores y otras obras sociales) | Cargar bandas, precios y topes; conciliar |
+| Auditores para los casos dudosos | Resolver solos los casos claros; preparar el dictamen de los dudosos |
+| | **Ser el validador** ante las farmacias, armar las presentaciones y liquidaciones, integrar Alfabeta, ANMAT y receta electrónica, y entregar la reportería |
+
+En la práctica, una obra social nueva arranca con **un padrón, una planilla de planes y una cartilla**. Todo lo demás lo configura SSC. Lo que hoy llega en papel, mail o foto de WhatsApp entra por la [ingesta de solicitudes](#7-ingesta-de-solicitudes-nuevo), y las recetas en imagen se reemplazan por receta electrónica a medida que los prescriptores la adopten.
+
+Cómo se mide: **tiempo de alta** de una obra social nueva y **horas por mes** que su personal dedica a la plataforma (debería ser casi solo auditoría de casos dudosos).
+
 ---
 
 ## 1. Medicamentos crónicos

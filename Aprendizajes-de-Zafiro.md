@@ -16,7 +16,7 @@ Para SSC el punto de entrada es el mismo, del lado opuesto: SSC ya tiene a la ob
 
 **Qué hace Zafiro:** 28 validadores configurados (Adesfa, Observer, Imed, FACAF, PAMI y otros), asignados por obra social y sucursal. Al dispensar consulta al validador y recibe número de autorización y cobertura.
 
-**Mínimo para SSC:** un endpoint de validación para APOS e IOSEP que reciba afiliado, receta y productos, y devuelva autorizado/rechazado, cobertura y número de autorización. Usa el mismo motor de reglas que ya está propuesto.
+**Mínimo para SSC:** un endpoint de validación para APOS e IOSEP que reciba afiliado, receta y productos, y devuelva autorizado/rechazado, cobertura y número de autorización. Usa el mismo motor de reglas que ya está propuesto. **SSC opera como validador por cuenta de la obra social**: la obra social no instala ni mantiene nada ([principio de mínimo esfuerzo](Mejoras-de-Flujos#principio-la-obra-social-hace-lo-mínimo--decidido-2026-10-16)).
 
 Empezar con **un solo protocolo**: el que usen las farmacias de La Rioja y Santiago del Estero (hay que preguntarles). Más protocolos solo cuando haya farmacias que lo pidan.
 
