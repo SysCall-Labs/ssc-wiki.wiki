@@ -252,7 +252,7 @@ Todos los adaptadores son workers con reintentos, idempotencia y su propio regis
 - **PostgreSQL** sigue siendo la fuente de verdad y el bus de eventos (outbox). Se mantiene la decisión de `ssc-api-go`.
 - **Corrección pendiente:** el relay no debe marcar como procesado un evento sin handler. Tiene que fallar ruidosamente.
 - **Adjuntos** (recetas, estudios, fotos) en object storage cifrado, con URLs firmadas de corta duración. Nunca en la base.
-- **Analítica** sobre una réplica de lectura o vistas materializadas, no sobre la base transaccional. Un data warehouse recién cuando la réplica no alcance.
+- **Analítica** sobre una réplica de lectura, alimentada por eventos, con modelo dimensional, capa de métricas y tableros embebidos con aislamiento por obra social. Un motor columnar recién cuando la réplica no alcance. Detalle en [Reportería y Analítica](Reporteria-y-Analitica).
 - **Catálogo maestro único:** un catálogo de artículos con GTIN, código Alfabeta e IFA, que reemplaza las tres copias actuales (`siscon.articulosZafiro`, `drogueria.articulos`, `zafiro.articulos`).
 
 ## 6. Seguridad y compliance por diseño

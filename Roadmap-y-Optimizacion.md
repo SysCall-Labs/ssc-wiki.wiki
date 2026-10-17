@@ -64,7 +64,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 1. CI en todos los repos que sigan vivos: build, tests, lint, escaneo de secretos y dependencias.
 2. `tenant_id` + RLS en todas las tablas de `ssc-api-go`, con rol de aplicación no dueño y `FORCE ROW LEVEL SECURITY`. **Es lo primero porque cada migración sin tenant encarece el cambio.**
 3. Tests de aislamiento entre tenants en CI.
-4. Corregir el relay de outbox para que no descarte eventos sin handler.
+4. Corregir el relay de outbox para que no descarte eventos sin handler. Completar el esquema de eventos y guardar la foto de precio, banda y reglas en cada hecho: es la base de toda la [reportería](Reporteria-y-Analitica).
 5. Apagar el AI Auditor del navegador y rotar la API key de OpenAI que estuvo expuesta.
 6. Limpiar el README de rutas locales; despliegue en un entorno de staging real (no Docker en una laptop).
 7. Backups automáticos y prueba de restauración.
@@ -76,7 +76,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 1. Integrar GoRules ZEN con `rule_set` versionado por tenant y registro de decisión.
 2. Migrar las primeras reglas reales: vademécum (desde `CodigosAlfabetaPermitidos.php`), elegibilidad básica, umbrales de aprobación.
 3. **Modo sombra** sobre el histórico de `siscon` (pedidos y cotizaciones): el motor decide y se compara contra lo que decidió el auditor.
-4. Tablero de concordancia por tipo de prestación.
+4. Tablero de concordancia por tipo de prestación (primer tablero de [Reportería y Analítica](Reporteria-y-Analitica#4-autorizaciones-y-auditoría)).
 
 **Criterio de salida:** concordancia medida y aceptada por el equipo de auditoría para al menos un tipo de prestación de bajo riesgo.
 
@@ -85,7 +85,8 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 1. Migrar el primer tenant piloto: afiliados, convenios y catálogo desde `siscon` hacia `ssc-core`.
 2. Encender el carril automático solo para el tipo de prestación validado en la fase 2.
 3. Módulo de convenios generalizado, empezando por Unión Personal (el adaptador SOAP CA_V20 ya existe en PHP como referencia).
-4. Ese tenant deja de operar en `siscon2_prod`.
+4. Tableros base para la obra social piloto: gasto, autorizaciones, convenios y ahorro, con reportes programados ([Reportería](Reporteria-y-Analitica)).
+5. Ese tenant deja de operar en `siscon2_prod`.
 
 **Criterio de salida:** el tenant opera de punta a punta en `ssc-core` durante un ciclo completo de facturación sin volver al sistema viejo.
 

@@ -76,6 +76,7 @@ La regla tiene que ser al revés: **reglas determinísticas deciden lo obvio; la
 - `ssc-frontend`: **0 tests**, 8 archivos con mocks, y documentos que dicen "100% implementado" sobre pantallas que corrían contra datos de prueba.
 - `siscon`: tablas `*_backup` dentro de la base productiva (`pedido_medicamento_backup`, `cotizacion_convenio_backup`): migraciones hechas por copia manual.
 - `ssc-api-go` es la excepción: 82 archivos de test para 122 de código. Bien.
+- **La reportería son exportaciones a Excel** (14 en `siscon2_prod`) y estadísticas calculadas sobre tablas operativas en `ssc-api-go`. No hay una definición común de métricas, y con tres catálogos de artículos no se puede sumar el gasto de una droga de forma confiable. Es justo lo que mira quien paga. Propuesta en [Reportería y Analítica](Reporteria-y-Analitica).
 - El relay de outbox marca como procesados eventos sin handler (pendiente reconocido en el propio README): en un sistema donde los eventos alimentan auditoría y RAG, perder eventos en silencio es perder evidencia.
 
 ## 9. Lo que está bien (y es mucho)
