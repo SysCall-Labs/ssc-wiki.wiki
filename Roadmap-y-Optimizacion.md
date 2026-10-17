@@ -49,6 +49,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 | 2026-10-16 | **Muchas provincias, muchas obras sociales por provincia.** | La provincia es una jurisdicción, no un tenant: las obras sociales nacionales operan en varias provincias. Reglas en niveles nacional → provincial → obra social → convenio. Detalle en [Arquitectura → Provincias](Arquitectura-Sugerida#provincias-muchas-provincias-muchas-obras-sociales-por-provincia--decidido-2026-10-16). |
 | 2026-10-16 | **Jurisdicciones iniciales: La Rioja y Santiago del Estero.** | Solo estas dos provincias se cargan como jurisdicciones activas. El modelo sigue preparado para sumar más sin cambios de esquema. |
 | 2026-10-16 | **Ninguna provincia exige hoy que los datos se alojen en su territorio.** | No se necesita una base por provincia. Sigue vigente la restricción nacional: alojar datos fuera de Argentina es transferencia internacional (Ley 25.326), a validar con legal. |
+| 2026-10-16 | **Un médico puede trabajar con muchas obras sociales y un afiliado puede tener más de una.** | Médico y persona son identidades globales; cartilla y afiliación son por obra social. Cada orden pertenece a la obra social que la cubre. Duplicados entre obras sociales se detectan con una verificación que solo responde sí/no. Detalle en [Arquitectura](Arquitectura-Sugerida#médicos-y-afiliados-en-varias-obras-sociales--decidido-2026-10-16). |
 
 ### Preguntas que abre esta decisión
 

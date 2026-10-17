@@ -41,7 +41,7 @@ Flujo actual: [Medicamentos Crónicos](Flujo-Medicamentos-Cronicos). Hoy cada or
 2. **Plan de tratamiento crónico.** La primera autorización crea un *plan* (medicamento, dosis, duración, frecuencia). Las dispensas siguientes del mismo plan se aprueban en el carril automático mientras no cambien dosis, droga ni presentación, y la receta siga vigente.
 3. **Reglas de cobertura por tenant** como tablas de decisión: vademécum (reemplaza listas hardcodeadas como `CodigosAlfabetaPermitidos.php`), topes mensuales, intercambio por genérico, requisitos documentales por patología.
 4. **Recordatorios proactivos:** avisar al afiliado y al prestador antes del vencimiento de la receta o del plan, para que no se corte el tratamiento.
-5. **Detección de duplicados:** misma droga, mismo afiliado, ventanas superpuestas, distinto prescriptor → carril humano.
+5. **Detección de duplicados:** misma droga, mismo afiliado, ventanas superpuestas, distinto prescriptor → carril humano. Si el afiliado tiene **otra obra social**, se consulta además el servicio de verificación entre obras sociales, que solo responde "posible duplicado" sin revelar datos de la otra (ver [Arquitectura](Arquitectura-Sugerida#médicos-y-afiliados-en-varias-obras-sociales--decidido-2026-10-16)).
 
 ## 2. Medicamentos institucionales (efectores)
 

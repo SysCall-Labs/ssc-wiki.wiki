@@ -87,7 +87,9 @@ Implementación concreta:
 | Actor | Alcance |
 |---|---|
 | Obra social | **Es el tenant** (✅ decidido 2026-10-16). Sus afiliados, órdenes, reglas, nomenclador y auditorías son privados. |
-| Afiliado, auditor, médico de cartilla | Pertenecen a un tenant. |
+| Auditor, administrativo de la obra social | Pertenecen a un tenant (o a varios, vía membresías). |
+| Médico | **Participante global** con habilitación (cartilla) en una o varias obras sociales (✅ decidido 2026-10-16). Ver [Médicos y afiliados en varias obras sociales](#médicos-y-afiliados-en-varias-obras-sociales--decidido-2026-10-16). |
+| Afiliado | **Persona global** con una afiliación por cada obra social que lo cubre (✅ decidido 2026-10-16). Ver la misma sección. |
 | Proveedor / droguería | **Participante global.** Ve solo las solicitudes de cotización que un tenant le publicó, y solo los datos mínimos para cotizar (sin diagnóstico ni datos de identidad del paciente). |
 | Efector / prestador | Global, con vínculos (`convenios`) a uno o varios tenants. |
 | Convenio entre obras sociales | Relación explícita entre dos tenants, con permisos acotados (ver [Mejoras de Flujos](Mejoras-de-Flujos#3-motor-de-convenios-generalizado)). El caso pertenece al tenant que paga. |
@@ -100,7 +102,66 @@ Un mismo usuario puede trabajar para varias obras sociales **sin cruzar datos**:
 - Tabla `memberships (user_id, tenant_id, roles, estado)`. Los roles son **por tenant**: alguien puede ser auditor en una obra social y administrador en otra.
 - La sesión tiene **un único tenant activo**. Cambiar de obra social es una acción explícita que queda registrada, y todo lo que se ve después sale de ese tenant por RLS.
 - No hay pantallas, búsquedas ni exportaciones que mezclen tenants. Si en el futuro se necesitan reportes consolidados (por ejemplo, para una gerenciadora), se hacen sobre datos agregados y anonimizados, con un permiso específico.
-- Una misma persona puede ser afiliada a dos obras sociales (doble cobertura): son **dos registros de afiliado independientes**, uno por tenant, sin vínculo entre ellos.
+
+### Médicos y afiliados en varias obras sociales (✅ decidido 2026-10-16)
+
+Dos realidades del sector que el modelo tiene que soportar: **un médico atiende a afiliados de muchas obras sociales**, y **un afiliado puede tener más de una obra social** (por ejemplo, una provincial por su empleo público y otra nacional por un segundo empleo o por su cónyuge).
+
+La solución separa **la persona** (global, única) de **su relación con cada obra social** (privada de cada tenant):
+
+```mermaid
+flowchart LR
+    subgraph Global["Identidad global (sin datos clínicos)"]
+        PER[Persona<br/>DNI / CUIL]
+        PRO[Profesional<br/>matrícula · especialidad]
+    end
+    subgraph T1["Tenant: APOS"]
+        AF1[Afiliación APOS<br/>plan · estado · historia]
+        CA1[Cartilla APOS]
+        OR1[Órdenes APOS]
+    end
+    subgraph T2["Tenant: IOSEP"]
+        AF2[Afiliación IOSEP<br/>plan · estado · historia]
+        CA2[Cartilla IOSEP]
+        OR2[Órdenes IOSEP]
+    end
+    PER --> AF1
+    PER --> AF2
+    PRO --> CA1
+    PRO --> CA2
+    CA1 --> OR1
+    CA2 --> OR2
+    AF1 --> OR1
+    AF2 --> OR2
+```
+
+**Médico**
+
+- `profesionales` es global: identidad, matrícula (nacional y/o provincial) y especialidades. La matrícula se valida contra los registros oficiales de profesionales.
+- `cartilla (tenant_id, profesional_id, especialidad, vigencia)` es por obra social: define para quién puede prescribir y qué prestaciones puede pedir.
+- **Cada orden pertenece a la obra social que la cubre**, no al médico. Al crearla, el médico elige la cobertura del paciente (que la receta electrónica ya trae junto con el CUIL), y la orden queda en ese tenant.
+- El médico ve **sus propias órdenes** de todas las obras sociales donde está en cartilla, en una sola bandeja. Nada más de cada tenant: ni órdenes de otros médicos, ni la historia completa del afiliado, ni auditorías internas. Es la única vista que muestra datos de varios tenants, y se justifica porque el médico es el autor de cada orden.
+
+**Afiliado**
+
+- `personas` es global y mínima: DNI/CUIL, nombre y fecha de nacimiento. **Sin datos clínicos ni de cobertura.**
+- `afiliaciones (tenant_id, persona_id, nro_afiliado, plan, estado, vigencia)` es por obra social. Todo lo clínico (órdenes, diagnósticos, dispensas, auditorías) cuelga de la afiliación y queda dentro del tenant.
+- Una obra social **no puede ver** que la persona tiene otra cobertura, ni nada de lo que pasa en la otra obra social.
+- En el portal del afiliado, una sola cuenta muestra sus coberturas y él elige con cuál opera. Él sí puede ver todo lo suyo, porque es el titular de los datos.
+
+**Duplicados entre obras sociales sin cruzar datos**
+
+El riesgo concreto de la doble cobertura: el mismo medicamento o la misma prótesis se dispensa dos veces, cada vez facturada a una obra social distinta. Una obra social sola no lo puede detectar. La propuesta es un **servicio de verificación a nivel plataforma** que responde solo sí o no:
+
+- Pregunta: "¿esta persona tiene una dispensa activa de este IFA (o un implante de este tipo) en otra obra social dentro de la ventana de N días?"
+- Respuesta: **"posible duplicado" o "sin coincidencia"**. Nunca devuelve cuál es la otra obra social, ni fechas, ni montos.
+- Un "posible duplicado" manda el caso al carril humano (ver [Mejoras de Flujos](Mejoras-de-Flujos#1-medicamentos-crónicos)), y su resolución entre obras sociales se hace por el circuito administrativo que definan.
+- El servicio trabaja sobre un índice con identificadores seudonimizados y queda registrado cada uso.
+
+Pendientes de negocio y legal:
+
+1. **Qué obra social paga** cuando hay doble cobertura: depende de normas y acuerdos que hay que relevar. El motor de reglas puede codificar el criterio una vez definido.
+2. **Base legal del servicio de verificación** bajo la Ley 25.326: hay que validarla con legal antes de activarlo.
 
 ### Provincias: muchas provincias, muchas obras sociales por provincia (✅ decidido 2026-10-16)
 
