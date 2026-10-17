@@ -90,7 +90,7 @@ La regla tiene que ser al revés: **reglas determinísticas deciden lo obvio; la
 1. ¿Quién paga y por qué? (obra social, proveedor, efector)
 2. ¿Cuál es el único sistema que sobrevive? ¿Qué fecha tiene el apagado de los otros?
 3. ¿SSC emite recetas/órdenes (ReNaPDiS) o las consume?
-4. ¿Qué es un tenant: la obra social? ¿Y cómo ve un proveedor que cotiza para 10 obras sociales?
+4. ~~¿Qué es un tenant?~~ ✅ **La obra social** (decidido 2026-10-16). Sigue abierto: ¿cómo opera una gerenciadora que trabaja para varias? (propuesta en [Roadmap → Decisiones tomadas](Roadmap-y-Optimizacion#decisiones-tomadas)).
 5. ¿Quién firma legalmente un dictamen sugerido por IA?
 6. ¿Cuál es la primera obra social que migra, y con qué métrica se declara éxito?
 

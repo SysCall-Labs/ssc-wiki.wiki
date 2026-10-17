@@ -86,11 +86,12 @@ Implementación concreta:
 
 | Actor | Alcance |
 |---|---|
-| Obra social | **Es el tenant.** Sus afiliados, órdenes, reglas, nomenclador y auditorías son privados. |
+| Obra social | **Es el tenant** (✅ decidido 2026-10-16). Sus afiliados, órdenes, reglas, nomenclador y auditorías son privados. |
 | Afiliado, auditor, médico de cartilla | Pertenecen a un tenant. |
 | Proveedor / droguería | **Participante global.** Ve solo las solicitudes de cotización que un tenant le publicó, y solo los datos mínimos para cotizar (sin diagnóstico ni datos de identidad del paciente). |
 | Efector / prestador | Global, con vínculos (`convenios`) a uno o varios tenants. |
-| Convenio entre obras sociales | Relación explícita entre dos tenants, con permisos acotados (ver [Mejoras de Flujos](Mejoras-de-Flujos#3-motor-de-convenios-generalizado)). |
+| Convenio entre obras sociales | Relación explícita entre dos tenants, con permisos acotados (ver [Mejoras de Flujos](Mejoras-de-Flujos#3-motor-de-convenios-generalizado)). El caso pertenece al tenant que paga. |
+| Gerenciadora (ej. Global Médica) | Usuario con **membresía en varios tenants**; elige el tenant activo en la sesión. Nunca ve datos de dos obras sociales mezclados. |
 
 ## 2. Motor de reglas
 
