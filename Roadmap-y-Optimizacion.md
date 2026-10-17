@@ -31,7 +31,7 @@ Optimización de infraestructura y de costo de IA:
 
 Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas-que-hay-que-contestar-antes-de-escribir-más-código):
 
-- Modelo de negocio: quién paga y cuánto. **Propuesta** en [Costos y Estrategia](Costos-y-Estrategia-Competitiva#4-estrategia-de-precios-sugerida): cuota por afiliado más implementación, gratis para farmacias.
+- Modelo de negocio: quién paga y cuánto. **Propuesta** en [Costos y Estrategia](Costos-y-Estrategia-Competitiva#4-estrategia-de-precios-sugerida): planes Bronze (gratis) a Diamond con afiliados incluidos y excedente, más implementación.
 - Sistema que sobrevive (propuesta: `ssc-api-go` como base de `ssc-core`).
 - Emitir o consumir recetas electrónicas (propuesta: consumir, ver [Arquitectura](Arquitectura-Sugerida#4-integraciones-puertos-y-adaptadores)).
 - ~~Definición de tenant~~ → **decidido** (ver abajo). Pendiente: modelo de participantes globales y acceso de gerenciadoras.

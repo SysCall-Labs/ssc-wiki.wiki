@@ -89,30 +89,65 @@
 - **Bionexo** compite en compras de hospitales, no en autorizaciones del lado de la obra social.
 - **El equipo ya conoce el modelo de gerenciadora** (Global Médica con APOS en `siscon2_prod`). Su esquema real de cobro es la mejor referencia de precio, y hay que traerlo a esta página.
 
-### Modelo sugerido
+### Planes de suscripción (sugeridos)
 
-| Quién paga | Qué | Por qué |
+El esquema sigue el de OpenAI y Anthropic: **un plan gratis para entrar, planes pagos con una cuota mensual que incluye un volumen de uso, cobro por excedente, y un plan empresarial a medida.** La unidad de uso no son tokens sino **afiliados activos** de la obra social, y **casos de IA** como consumo adicional.
+
+| | 🥉 **Bronze** | 🥈 **Silver** | 🥇 **Gold** | 💠 **Platinum** | 💎 **Diamond** |
+|---|---|---|---|---|---|
+| **Para quién** | Farmacias, médicos, proveedores, efectores | Obra social chica o que empieza | Obra social mediana | Obra social grande o con alto costo | Gerenciadoras, obras sociales nacionales, varias provincias |
+| **Precio mensual** | Gratis | US$ 1.500 | US$ 4.000 | US$ 8.000 | A medida, desde US$ 15.000 |
+| **Afiliados incluidos** | — | 25.000 | 75.000 | 200.000 | A medida |
+| **Excedente por afiliado/mes** | — | US$ 0,06 | US$ 0,05 | US$ 0,04 | A medida |
+| Validación online en farmacia | ✅ (usa la de la obra social) | ✅ | ✅ | ✅ | ✅ |
+| Padrón, planes y cartilla | — | ✅ (carga por archivo) | ✅ | ✅ + conexión al sistema de la obra social | ✅ |
+| Autorizaciones y liquidación a farmacias | — | ✅ manual | ✅ | ✅ | ✅ |
+| **Carril automático** (motor de reglas) | — | — | ✅ | ✅ | ✅ |
+| Convenios comerciales (bandas de descuento) | Ver los propios | — | ✅ | ✅ | ✅ |
+| Convenios entre obras sociales | — | — | — | ✅ | ✅ |
+| Prótesis / OPME con trazabilidad | — | — | — | ✅ | ✅ |
+| **SSC-Agents** (casos de IA incluidos por mes) | — | — | 1.000 | 5.000 | A medida |
+| Reportería | Lo propio | Reportes estándar | Completa + reportes programados | + detección de fraude | + comparación anónima con el mercado, API de datos |
+| Usuarios en varias obras sociales | ✅ | — | — | — | ✅ (gerenciadoras) |
+| Soporte | Centro de ayuda | Horario comercial | Horario comercial + guardia del validador | Guardia 24/7 | Equipo dedicado |
+| Disponibilidad comprometida | — | Mejor esfuerzo | 99,5% | 99,5% | 99,9% |
+| Base de datos dedicada | — | — | — | — | Opcional |
+
+**Escala del orden:** Bronze < Silver < Gold < Platinum < Diamond (Diamond como plan más alto, igual que "Enterprise" en OpenAI y Anthropic).
+
+**Cargos adicionales:**
+
+| Concepto | Precio sugerido | Nota |
 |---|---|---|
-| **Obra social** | **Cuota mensual por afiliado activo**, con un mínimo mensual. Incluye validador, autorizaciones, liquidación y reportes | Escala con el tamaño del cliente y se entiende fácil. Es la misma unidad que el "gasto por afiliado por mes" de la [reportería](Reporteria-y-Analitica#1-gasto) |
-| **Obra social** | **Implementación** por única vez: alta de padrón, planes, cartilla y convenios | Paga el trabajo que SSC toma por cuenta de la obra social |
-| Obra social (opcional) | **% del ahorro verificable** en convenios y cotizaciones, contra una línea base acordada | Alinea el precio con el valor. Solo con una medición acordada de antemano |
-| **Farmacias, médicos, proveedores** | **Gratis** en el MVP | La adopción del validador es lo más difícil; no ponerle precio a la puerta de entrada |
-| Más adelante | Expedientes de reintegro SURGE (% de lo recuperado) para obras sociales nacionales; analítica para proveedores | Ver [Reportería](Reporteria-y-Analitica#reportes-regulatorios-y-de-financiamiento) |
+| Implementación (una vez) | Silver US$ 2.000 · Gold US$ 5.000 · Platinum US$ 10.000 · Diamond a medida | Alta de padrón, planes, cartilla y convenios ([SSC hace el trabajo](Mejoras-de-Flujos#principio-la-obra-social-hace-lo-mínimo--decidido-2026-10-16)) |
+| Casos de IA excedentes | US$ 0,25 por caso | El costo real estimado es de US$ 0,01–0,07 por caso |
+| Expedientes de reintegro SURGE | % de lo recuperado | Solo obras sociales nacionales |
+| Analítica para proveedores ("Bronze Pro") | Cuota mensual por proveedor | Su desempeño y tendencias de demanda agregadas; más adelante |
+
+**Reglas comerciales:**
+
+- **Prueba gratis = modo sombra:** 60 a 90 días sobre el histórico de la obra social, con el ahorro medido. Es el "probalo antes de pagar".
+- **Pago anual:** dos meses bonificados.
+- **Moneda:** precio en dólares como referencia, facturado en pesos con actualización mensual.
+- Cambiar de plan en cualquier momento; si se superan los afiliados incluidos dos meses seguidos, se ofrece el plan siguiente.
+- A las farmacias, médicos y proveedores **nunca** se les cobra por validar, autorizar ni cotizar. Pagan las obras sociales.
 
 ### Punto de equilibrio
 
+Costo estimado del MVP: ~US$ 14.000/mes ([sección 3](#3-costo-mensual-estimado-del-mvp)).
+
 ```text
-cuota mínima por afiliado = costo mensual / afiliados activos
+Gold con 150.000 afiliados = 4.000 + (150.000 − 75.000) × 0,05 = US$ 7.750 / mes
+Platinum con 150.000       = US$ 8.000 / mes (le conviene Gold hasta ~155.000 afiliados)
 ```
 
-Ejemplo con el costo estimado arriba (~US$ 14.000/mes):
+| Escenario | Ingreso mensual | ¿Cubre el MVP? |
+|---|---|---|
+| 1 obra social de ~150.000 afiliados en Gold | US$ 7.750 | No, cubre ~55% |
+| 2 obras sociales de ~150.000 en Gold | US$ 15.500 | Sí, con margen chico |
+| 2 en Gold + 1 Silver | ~US$ 17.000 | Sí |
 
-| Afiliados activos | Cuota por afiliado para cubrir costos |
-|---|---|
-| 150.000 (orden de magnitud de `siscon`) | ~US$ 0,09 por mes |
-| 300.000 | ~US$ 0,05 por mes |
-
-Con dos obras sociales provinciales el número es alcanzable. El precio final se fija por el **valor demostrado**, no por el costo: con el modo sombra sobre los datos históricos de la obra social se mide cuánto tiempo de auditoría y cuánto gasto se ahorra, y la cuota tiene que ser una fracción clara de eso.
+Los dos pilotos cubren el costo **solo si ambos firman**. Antes de fijar los precios hay que confirmar la cantidad real de afiliados activos de APOS e IOSEP (el número de `siscon` es una referencia, no un dato confirmado de APOS). El precio final se ajusta por el valor que mida el modo sombra.
 
 ### Estrategia competitiva
 
