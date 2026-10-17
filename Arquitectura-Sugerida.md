@@ -128,10 +128,19 @@ flowchart TB
 - Afiliados, efectores, farmacias, depósitos y casos llevan la **jurisdicción donde ocurren**, además del `tenant_id`. El aislamiento sigue siendo por obra social; la provincia sirve para aplicar reglas y para reportar.
 - Una obra social nacional puede tener **reglas distintas por provincia** (cartilla, topes, prestadores), como variante de su paquete de reglas.
 
+**Alcance inicial (✅ decidido 2026-10-16):** se arranca con dos jurisdicciones, **La Rioja** y **Santiago del Estero**. El catálogo `jurisdicciones` las tiene activas a ellas solas; sumar otra provincia es cargar un registro y sus reglas, sin cambiar el esquema.
+
+| Provincia | Obra social provincial | Qué ya existe |
+|---|---|---|
+| La Rioja | APOS | Opera en `siscon2_prod` (Global Médica) con datos reales |
+| Santiago del Estero | IOSEP | Piloto de [SSC-Agents](SSC-Agents-Insumo-Diseno). IOSEP y el Colegio de Farmacéuticos provincial anunciaron la receta electrónica en 2020 (FEFARA) |
+
+Pendiente: verificar la normativa provincial de cada una (adhesión a la Ley 27.553, normas de farmacia, nomenclador provincial) para cargarla como nivel provincial del motor de reglas.
+
 Preguntas abiertas que el equipo tiene que validar:
 
 1. ¿Algún ministerio de salud provincial va a ser usuario de la plataforma (por ejemplo, para supervisión)? Si es así, sería un rol de **solo lectura sobre datos agregados** de su jurisdicción, nunca sobre historias individuales.
-2. ¿Alguna provincia exige que los datos de sus afiliados se alojen en su territorio o en un nodo propio? La iniciativa de infraestructura sanitaria federada (C.U.R.A.) plantea que cada provincia mantenga sus datos en su propio nodo. Si se vuelve requisito, encaja con mover ese tenant a una base dedicada (ver arriba), sin cambiar el código.
+2. ~~¿Alguna provincia exige alojar los datos en su territorio?~~ ✅ No, por ahora ninguna (decidido 2026-10-16). Si en el futuro alguna lo exige (la iniciativa C.U.R.A. plantea nodos por provincia), ese tenant se puede mover a una base dedicada sin cambiar el código.
 
 ## 2. Motor de reglas
 

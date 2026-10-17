@@ -35,7 +35,7 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 - Sistema que sobrevive (propuesta: `ssc-api-go` como base de `ssc-core`).
 - Emitir o consumir recetas electrónicas (propuesta: consumir, ver [Arquitectura](Arquitectura-Sugerida#4-integraciones-puertos-y-adaptadores)).
 - ~~Definición de tenant~~ → **decidido** (ver abajo). Pendiente: modelo de participantes globales y acceso de gerenciadoras.
-- Primera obra social piloto y su métrica de éxito.
+- Primera obra social piloto y su métrica de éxito. Provincias ya decididas (La Rioja y Santiago del Estero). **Propuesta de tenants piloto:** APOS (La Rioja), que ya opera en `siscon2_prod` con datos reales, e IOSEP (Santiago del Estero), donde se probó SSC-Agents. Falta confirmar y definir la métrica.
 - Consulta legal: Ley 25.326 (datos sensibles, transferencia internacional), ReNaPDiS, responsabilidad sobre dictámenes asistidos por IA.
 
 **Criterio de salida:** decisiones escritas en esta wiki.
@@ -47,6 +47,8 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 | 2026-10-16 | **Un tenant = una obra social.** | Toda tabla de negocio lleva `tenant_id` de la obra social, con RLS. Afiliados, órdenes, reglas de cobertura, nomenclador, vademécum y auditorías son privados de cada obra social. Detalle en [Arquitectura → Multi-tenancy](Arquitectura-Sugerida#1-multi-tenancy). |
 | 2026-10-16 | **Un usuario puede pertenecer a varias obras sociales, sin cruzar datos.** | Membresías con roles por tenant; un solo tenant activo por sesión. Detalle en [Arquitectura → Usuarios en varias obras sociales](Arquitectura-Sugerida#usuarios-en-varias-obras-sociales--decidido-2026-10-16). |
 | 2026-10-16 | **Muchas provincias, muchas obras sociales por provincia.** | La provincia es una jurisdicción, no un tenant: las obras sociales nacionales operan en varias provincias. Reglas en niveles nacional → provincial → obra social → convenio. Detalle en [Arquitectura → Provincias](Arquitectura-Sugerida#provincias-muchas-provincias-muchas-obras-sociales-por-provincia--decidido-2026-10-16). |
+| 2026-10-16 | **Jurisdicciones iniciales: La Rioja y Santiago del Estero.** | Solo estas dos provincias se cargan como jurisdicciones activas. El modelo sigue preparado para sumar más sin cambios de esquema. |
+| 2026-10-16 | **Ninguna provincia exige hoy que los datos se alojen en su territorio.** | No se necesita una base por provincia. Sigue vigente la restricción nacional: alojar datos fuera de Argentina es transferencia internacional (Ley 25.326), a validar con legal. |
 
 ### Preguntas que abre esta decisión
 
