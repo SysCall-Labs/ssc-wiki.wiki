@@ -125,6 +125,71 @@ quotation + human/AI audit + approval** flow is more typical of:
 
 ---
 
+## 3.1 Competidor directo: Bymovi (agregado 2026-10-21)
+
+> Fuente: página de inicio de [bymovi.com](https://www.bymovi.com/index), consultada el 2026-10-21. Es material de marketing: las cifras y el alcance de cada módulo **no están verificados**. Para confirmarlos, pedir la demo gratuita que ofrecen.
+
+**Qué es:** empresa de Vicente López (Buenos Aires) que combina administración, auditoría médica y software. Se presenta como "Plataforma inteligente aplicada a la salud" con el lema **"Controlá el gasto antes de autorizar"**. Le vende a **financiadores** (obras sociales, prepagas, mutuales) y a **prestadores institucionales** (clínicas, sanatorios, hospitales). No menciona farmacias.
+
+**Lo que ofrece a financiadores:**
+
+1. **Gestión de procesos:** autorizaciones en línea con reglas configurables, validador de prestaciones, cartilla, credencial digital y pasarela de pagos.
+2. **Auditoría médica con IA:** analiza documentación clínica estructurada y no estructurada y entrega informes preauditados.
+3. **Análisis de prestaciones y liquidaciones:** cruza lo autorizado, lo facturado y el PMO para detectar sobrefacturación.
+4. **Casos complejos:** priorización de pacientes de alto riesgo, comité médico virtual y scoring de eventos críticos.
+5. **Analítica predictiva:** evolución de costos, segmentación por riesgo y simulación de escenarios.
+6. **Atención al afiliado:** trámites, turnos, autorizaciones y reclamos por varios canales, con chatbot y seguimiento.
+
+A prestadores les ofrece turnos, internación, historia clínica, enfermería, validaciones en línea, integración con financiadores y telemedicina.
+
+**Modelo:** se integra "vía API o con desarrollos a medida" sin reemplazar el sistema del cliente; "sin inversión inicial ni equipamiento"; metodología de integración, diagnóstico, priorización y mejora continua con acompañamiento humano. Tecnologías nombradas: OpenAI, Power BI, AWS, WhatsApp, Mercado Pago, Twilio y Firebase. No publica precios ni certificaciones.
+
+**Tracción declarada:** más de 20 instituciones, 823 mil afiliados atendidos y 26 millones de prácticas autorizadas; un caso con Boreal de 25% menos de tasa de uso. Logos: Boreal, Bayres Plan, Avera, OSPA, OSCONARA, OSPIV, OSTV y Santa Clara Salud (prepagas y obras sociales sindicales; ninguna provincial a la vista).
+
+### Comparación con SSC
+
+| Capacidad | Bymovi (según su web) | SSC hoy (código) | SSC planeado (esta wiki) |
+|---|---|---|---|
+| Autorizaciones con reglas | ✅ Reglas configurables | 🟡 Autorización total/parcial manual, con permisos por rol | Motor de reglas por plan y carril automático ([Mejoras de Flujos](Mejoras-de-Flujos)) |
+| Validador | ✅ De prestaciones | ❌ | Validador de farmacias por cuenta de la obra social |
+| Auditoría con IA | ✅ Informes preauditados sobre documentación clínica | 🟡 Análisis de cotizaciones y de órdenes médicas desde el backend; decide un humano | SSC-Agents con dictamen y normativa citada |
+| Liquidación y sobrefacturación | ✅ Autorizado vs. facturado vs. PMO | ❌ | Presentación y liquidación de lo validado |
+| Cotización competitiva de proveedores | ❌ No aparece | ✅ Cotización, auditoría de precio y adjudicación | Ranking y adjudicación automática; convenios y bandas de descuento |
+| Entrega e inventario | ❌ No aparece | ✅ Entrega atómica con inventario inmutable, recepción por depósito, reposiciones | Recepción por escaneo GTIN, score de proveedor |
+| Prótesis / OPME | No lo menciona | 🟡 Como `equipment` con texto libre | Módulo propio con trazabilidad ANMAT SNT-PM |
+| Receta electrónica y ANMAT | No lo menciona | ❌ | Planeado (fase 5, o antes si el piloto lo exige) |
+| Atención al afiliado y canales | ✅ Chatbot, WhatsApp, credencial digital | ❌ | Ingesta de solicitudes por email/WhatsApp |
+| Analítica | ✅ Predictiva, Power BI | 🟡 Dashboard administrativo y estadísticas por módulo | [Reportería y Analítica](Reporteria-y-Analitica) |
+| Multi-tenant | Opera con 20+ instituciones | 🟡 En curso (RLS en parte de las tablas) | Un tenant por obra social |
+| Prestadores (HIS) | ✅ Historia clínica, internación, turnos | ❌ | Fuera de alcance |
+| Clientes en producción | 20+ declarados | Ninguno | 2 pilotos propuestos (APOS, IOSEP) |
+
+### Fortalezas de Bymovi
+
+- **Tracción y casos medibles:** clientes con nombre y una métrica de impacto (Boreal) para vender.
+- **Cubre el circuito del financiador de punta a punta:** autorizar, preauditar, liquidar, detectar sobrefacturación y atender al afiliado.
+- **Entra sin fricción:** se integra a lo que el cliente ya tiene y no pide inversión inicial.
+- **Dos lados del mercado:** vende tanto a financiadores como a prestadores, lo que le permite integrar a ambos.
+
+### Fortalezas de SSC
+
+- **La cadena de compra del pagador:** cotización competitiva, auditoría de precio, adjudicación, entrega e inventario con trazabilidad. Bymovi controla *qué se autoriza y qué se factura*; SSC controla *a cuánto se compra y qué se recibe*. No aparece en la oferta de Bymovi.
+- **Prótesis y alto costo:** la categoría de mayor costo y fraude, con experiencia previa en `siscon2_prod` ("Gerenciadora Ortopédica") y el circuito de APOS ([Aprendizajes de Zafiro](Aprendizajes-de-Zafiro)).
+- **Convenios entre obras sociales:** la integración SOAP CA_V20 con Unión Personal ya existe en `siscon2_prod`.
+- **Base técnica auditable:** outbox transaccional, inventario inmutable, entrega e inventario atómicos, deny-by-default y RLS por tenant en curso.
+- **Nicho geográfico:** obras sociales provinciales del NOA, donde el equipo ya tiene relación; entre los logos de Bymovi no se ve ninguna provincial.
+
+### Qué implica para la estrategia
+
+1. **El mercado está validado, y el motor de reglas + IA no es diferencial por sí solo.** Bymovi ya vende autorizaciones con reglas y auditoría preauditada. La [estrategia competitiva](Costos-y-Estrategia-Competitiva#estrategia-competitiva) tiene que responder por qué una obra social elegiría SSC.
+2. **Competir de frente en autorizaciones y validación** es entrar donde Bymovi lleva ventaja con 20+ clientes.
+3. **Especializarse** en compras, OPME y convenios del pagador es donde SSC tiene más construido y Bymovi no aparece.
+4. **Complemento en lugar de reemplazo:** como Bymovi se integra por API con los sistemas del cliente, SSC podría convivir como módulo de compras y OPME en una obra social que ya use Bymovi.
+
+**Pendiente:** pedir la demo para verificar el validador, la IA y la liquidación; averiguar precios por canales comerciales; decidir el posicionamiento ("Decide positioning" en la [sección 7](#7-next-steps-del-research-original), [Fase 0 del roadmap](Roadmap-y-Optimizacion#fase-0-decidir-antes-de-escribir-código) y la pregunta 1 del [Roast](Roast-Analisis-Critico#preguntas-incómodas-que-hay-que-contestar-antes-de-escribir-más-código)).
+
+---
+
 ## 4. Where SSC's Architecture Stands Out
 
 Honest technical assessment (based on reading `ssc-api-go`):
@@ -184,6 +249,9 @@ health procurement + auditing) that the giants underserve.
 ---
 
 ## 8. References (verified 2026-10-13)
+
+- Bymovi — plataforma para financiadores de salud (consultado 2026-10-21):
+  <https://www.bymovi.com/index>
 
 - GHX — platform & AI orchestration:
   <https://www.ghx.com/platform/>,
