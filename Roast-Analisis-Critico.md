@@ -2,6 +2,8 @@
 
 > Fase **to-be**. Esta página es deliberadamente dura: el objetivo es encontrar dónde se rompe la idea *antes* de que la rompa el mercado, un regulador o un incidente de datos. Cada crítica está atada a evidencia del as-is o a research externo. Al final está lo que sí está bien, que es bastante.
 
+> 🔄 **Estado al 2026-10-21** (el análisis de abajo se conserva como estaba): ✅ AI Auditor movido al backend; ✅ relay de outbox sin pérdida silenciosa de eventos; ✅ CI en `ssc-api-go` y `ssc-frontend`, y el frontend pasó de 0 a 149 tests; 🟡 multi-tenancy en curso (`tenants` + RLS en parte de las tablas). Siguen abiertos: receta electrónica (CUIR), ANMAT, OPME, motor de reglas y un sistema que sobreviva.
+
 ## Veredicto en una línea
 
 Hoy SSC no es una plataforma: son **tres implementaciones del mismo dominio para tres clientes distintos**, un prototipo de IA corriendo sobre SQLite, y un esquema "multi-tenant" que no tiene ni una columna `tenant_id`. La idea es buena; la ejecución actual no escala ni pasa una auditoría regulatoria.

@@ -59,7 +59,7 @@ Institución (hospital, clínica) que genera pedidos institucionales para su pro
 - [Medicamentos Institucionales → Paso 1: Creación del pedido institucional](Flujo-Medicamentos-Institucionales#1-creación-del-pedido-institucional)
 - [Convenio Unión Personal → Actores](Flujo-Convenio-Union-Personal#actores) (como "farmacia")
 
-**Interfaz:** `ssc-frontend`, ruta `/efector/requests` (ver inconsistencia de rutas anotada en [ssc-api-go](Sistema-ssc-api-go) y en [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales#notas--pendientes-conocidos-as-is)).
+**Interfaz:** `ssc-frontend`, ruta `/efector/requests` (la inconsistencia `/effector` vs `/efector` se corrigió en 2026-10).
 
 ---
 

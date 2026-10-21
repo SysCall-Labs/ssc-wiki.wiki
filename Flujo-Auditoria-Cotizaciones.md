@@ -30,9 +30,9 @@ El auditor accede a `pending-quotations`, revisa el detalle (incluye la orden m�
 Decide `approved`, `rejected` o `completed`, con `auditor_notes`, `approved_cost` (no puede ser mayor al cotizado) y, si rechaza, `rejection_reason` obligatorio.
 
 ### 3. Auditoría — asistida por IA (AI Auditor)
-Antes de decidir, el auditor puede solicitar un análisis automático (botones "Análisis para Aprobación" / "Análisis para Rechazo" en `ssc-frontend`) que llama **directamente a la API de OpenAI desde el frontend** y pre-completa `auditor_notes`, marca los `audit_criteria` sugeridos, y propone `approved_cost` o `rejection_reason`. El auditor revisa y puede modificar antes de confirmar — la decisión final siempre la toma una persona en el estado as-is actual.
+Antes de decidir, el auditor puede solicitar un análisis automático (botones "Análisis para Aprobación" / "Análisis para Rechazo" en `ssc-frontend`) que el frontend pide al backend (`POST /api/auditor/quotations/{id}/ai-analysis`, permiso `UPDATE_AUDIT_REQUESTS`); el backend llama a OpenAI sin el nombre del paciente y pre-completa `auditor_notes`, marca los `audit_criteria` sugeridos, y propone `approved_cost` o `rejection_reason`. El auditor revisa y puede modificar antes de confirmar — la decisión final siempre la toma una persona en el estado as-is actual.
 
-> ⚠️ Ver gap de seguridad de esta integración (API key de OpenAI en el bundle del frontend) en [Seguridad y Compliance](Seguridad-y-Compliance).
+> ✅ Desde 2026-10 la clave de OpenAI vive solo en el backend. Si no hay clave configurada, el botón responde "no disponible" (503) y el resto de la auditoría sigue igual. Pendientes de privacidad en [Seguridad y Compliance](Seguridad-y-Compliance).
 
 ### 4. Resultado
 Una cotización `approved` continúa hacia [Entrega e Inventario](Flujo-Entrega-Inventario). Una cotización `rejected` finaliza el ciclo para ese proveedor (la solicitud puede recibir cotizaciones de otros proveedores si sigue disponible).
@@ -61,9 +61,9 @@ Auditoría:  pending → in_progress → approved | rejected → completed
 
 ## Datos sensibles que circulan
 
-Nombre de paciente (si la cotización deriva de una orden médica), diagnóstico/especialidad relacionada, costos y montos aprobados, notas del auditor. Cuando se usa el AI Auditor, estos datos (incluyendo nombre de paciente) se envían a la API externa de OpenAI — ver [Seguridad y Compliance](Seguridad-y-Compliance).
+Nombre de paciente (si la cotización deriva de una orden médica), diagnóstico/especialidad relacionada, costos y montos aprobados, notas del auditor. Cuando se usa el AI Auditor, el backend envía a OpenAI el contexto de la cotización **sin el nombre del paciente** — ver [Seguridad y Compliance](Seguridad-y-Compliance).
 
 ## Notas / pendientes conocidos (as-is)
 
 - El AI Auditor es asistencia a la decisión humana, no un motor de decisión autónomo — queda fuera de esta fase cualquier diseño de automatización más allá de lo ya implementado.
-- Pendiente de `ssc-api-go`: `quotation.updated` y `quotation.cancelled` no están aún registrados en el outbox-relay para el indexador RAG.
+- ✅ `quotation.updated` y `quotation.cancelled` ya están registrados en el outbox-relay (2026-10).

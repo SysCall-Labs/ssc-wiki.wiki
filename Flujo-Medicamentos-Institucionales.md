@@ -55,5 +55,5 @@ Nombre de la institución, departamento, cantidad estimada de beneficiarios, ít
 
 ## Notas / pendientes conocidos (as-is)
 
-- Inconsistencia de rutas frontend/backend para este rol (`/effector/` vs `/efector/`) ya señalada como pendiente en [ssc-api-go](Sistema-ssc-api-go) — afecta detalle y edición de pedidos institucionales.
+- ✅ Rutas unificadas en `/efector/...` (2026-10); la edición carga el pedido existente. Pendiente: el backend no valida el estado del pedido al editarlo.
 - Fuera de alcance de esta fase: automatización de la revisión/aprobación vía motor de reglas o IA.

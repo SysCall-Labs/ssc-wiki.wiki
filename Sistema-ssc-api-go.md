@@ -4,6 +4,8 @@
 
 **Repositorio local:** `ssc-api-go/`
 
+> 🔄 **Actualizado 2026-10-21:** contrastado contra el código vigente. Los pendientes de admin/users, rutas de efectores, relay de outbox y RAG quedaron resueltos; ver [Pendientes relevantes](#pendientes-relevantes-as-is-no-roadmap-de-diseño).
+
 ## Resumen
 
 Backend en Go para SSC Salud. El objetivo del producto es una plataforma para **gestionar, seguir, auditar, cotizar, entregar, inventariar y analizar pedidos de medicamentos**, tanto unitarios como masivos, además de prótesis/materiales médicos.
@@ -15,7 +17,7 @@ Es una migración paralela del backend NestJS original (ver [ssc-api](Sistema-ss
 - **DDD / Arquitectura hexagonal** (Ports and Adapters): la capa de aplicación define puertos, la infraestructura implementa los adaptadores (Postgres).
 - **PostgreSQL** como única fuente de verdad.
 - **Transactional Outbox**: los cambios de estado y los eventos de dominio se persisten en la misma transacción (`outbox_events` + `outbox_deliveries`), base para procesos reactivos y para un futuro RAG.
-- **Autenticación por sesiones opacas server-side** (no JWT): token aleatorio, hash en base, revocación inmediata. Código de acceso de un solo uso emitido por CLI (`cmd/accesscode`).
+- **Autenticación por sesiones opacas server-side** (no JWT): token aleatorio, hash en base, revocación inmediata. Dos formas de entrar que terminan en la misma sesión: **OIDC Authorization Code + PKCE contra Keycloak** y código de acceso de un solo uso (CLI `cmd/accesscode` o envío por SMTP).
 - **Deny by default**: todas las rutas son privadas salvo whitelist explícita (`/api/health`, `/api/v1/auth/login`, `/api/v1/auth/verify`).
 - **Inventario inmutable**: los movimientos de stock no se editan ni se borran; las correcciones son ajustes/compensaciones nuevas.
 - Request context (identidad, permisos, trazabilidad) sale de la sesión/middleware, nunca del body de la request.
@@ -25,6 +27,10 @@ cmd/
   api/                 # proceso HTTP principal
   accesscode/          # CLI para emitir códigos de acceso
   outbox-relay/        # worker de eventos outbox
+  rag-indexer/         # genera embeddings (pgvector) a partir de eventos
+  migrate/             # aplica migraciones
+  admin-access/        # alta del primer acceso administrativo
+  staging-*/           # datos y accesos de demo para staging
 
 internal/
   auth/                # sesiones, usuarios, roles, permisos
@@ -39,6 +45,9 @@ internal/
   deposito/            # catálogo de artículos/grupos
   inventory/           # depósitos, lotes y movimientos
   materialdelivery/    # entregas y recepción de materiales
+  dashboard/           # resumen administrativo real
+  activities/          # actividad reciente
+  knowledge/           # RAG: documentos, embeddings y consultas
 ```
 
 ## Módulos de dominio implementados
@@ -77,7 +86,7 @@ internal/
 
 `provider.*`, `pedido.*`, `quotation.*`, `medical_order.*`, `effector_request.*`, `catalog_article.*`, `catalog_group.*`, `inventory_warehouse.created`, `inventory.moved`, `material_delivery.*`.
 
-> ⚠️ Pendiente conocido: `cmd/outbox-relay` todavía no registra todos los eventos nuevos para el indexador RAG, y el sink RAG actual no persiste embeddings ni índice vectorial.
+> ✅ Resuelto (2026-10): el relay registra todos los tipos de evento desde un catálogo (`cmd/outbox-relay/events.go`) y un test falla si el código emite uno que falta. Un evento sin handler **ya no se marca como procesado**: queda pendiente con su error. Los documentos RAG se persisten con embeddings en PostgreSQL + `pgvector` (migraciones `000029`–`000031`).
 
 ## Decisiones arquitectónicas registradas
 
@@ -88,9 +97,17 @@ internal/
 
 ## Pendientes relevantes (as-is, no roadmap de diseño)
 
-- Completar backend admin/users: editar/eliminar providers, auditors, effectors; `PATCH users/{id}/permissions`; `PATCH users/bulk-update`.
-- Corregir inconsistencia de rutas: frontend usa `/effector/...`, backend registra `/efector/...` — ver nota de terminología en [Roles y Actores](Roles-y-Actores).
-- Reemplazar el sink descartable de RAG por un índice real (opción barata: PostgreSQL + `pgvector`).
+Resueltos desde la primera versión de esta página:
+
+- ✅ Backend admin/users: edición y baja de proveedores, auditores y efectores, `PATCH users/{id}/permissions` y `PATCH users/bulk-update`.
+- ✅ Rutas de efectores unificadas en `/efector/...`, con redirección desde `/effector/...`; la edición de pedidos carga los datos existentes.
+- ✅ RAG con `pgvector` en lugar del sink descartable.
+
+Siguen pendientes:
+
+- **Multi-tenancy en curso:** existen `tenants`, membresías y sesiones atadas al tenant (`000037`), y RLS en órdenes médicas, cotizaciones, auditoría, entregas, outbox y RAG (`000038`). Todavía sin `tenant_id`: pedidos de efectores, afiliados, obras sociales, médicos, inventario, catálogo, pedidos legacy y proveedores. Opera un único tenant fijo.
+- El backend no valida el estado del pedido de efector al editarlo (el frontend solo muestra "Editar" en PENDIENTE y RECHAZADO).
+- El README todavía tiene rutas absolutas de una máquina local.
 - Integración con Ministerio de Salud: contrato externo, puerto, adapter y reintentos — sin definir aún.
 
 ## Relación con otros sistemas

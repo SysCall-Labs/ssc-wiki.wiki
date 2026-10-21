@@ -62,4 +62,4 @@ Insumos:
 
 ---
 
-*Última actualización: 2026-10-16*
+*Última actualización: 2026-10-21* (páginas as-is contrastadas contra el código)

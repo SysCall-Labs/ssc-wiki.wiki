@@ -67,5 +67,5 @@ Nombre de paciente o institución destinataria, dirección de entrega, costo del
 
 ## Notas / pendientes conocidos (as-is)
 
-- Eventos `material_delivery.*` ya se emiten vía outbox, pero el relay (`cmd/outbox-relay`) no registra aún todos los handlers para el indexador RAG.
+- ✅ Los eventos `material_delivery.*` están registrados en el relay (2026-10). Hay además reposiciones y devoluciones compensadas en desarrollo (migración `000036`).
 - Fuera de alcance de esta fase: cualquier automatización de la decisión de recepción/ajuste de inventario vía reglas o IA.

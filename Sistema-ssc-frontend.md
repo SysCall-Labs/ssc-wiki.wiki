@@ -14,7 +14,7 @@ React 19.1.0, TypeScript 5.8.3, Vite 6.3.5, Tailwind CSS 3.4.1, React Router 6.2
 
 ## Autenticación
 
-- **Magic Links sin contraseña**: usuario ingresa email → se envía link → frontend captura token y verifica → sesión creada.
+- **OIDC contra Keycloak** (Authorization Code + PKCE) y **código de acceso sin contraseña**; ambos terminan en una sesión opaca del backend. El logout cierra también la sesión SSO.
 - Manejo automático de tokens, refresh antes de expiración, logout limpia la sesión.
 - Rutas protegidas por permisos (`ProtectedRoute` + `hasPermission`).
 
@@ -42,9 +42,9 @@ Servicio `AuditorService` cubre: listar pendientes/auditadas, crear/actualizar s
 Especificación completa de contrato esperado del backend: `BACKEND_AUDITOR_API_SPECIFICATION.md` y `BACKEND_IMPLEMENTATION_GUIDE.md` en el repo (define `Quotation`, `AuditRequest`, `audit_criteria`, códigos de error `AUDIT_001`–`AUDIT_006`).
 
 ### AI Auditor (análisis inteligente)
-Funcionalidad que usa la **API de OpenAI directamente desde el frontend** para generar recomendaciones de aprobación/rechazo de cotizaciones, evaluando: precio razonable, calidad adecuada, tiempo de entrega, confiabilidad del proveedor, documentación completa.
+Funcionalidad que pide al backend (`POST /api/auditor/quotations/{id}/ai-analysis`) recomendaciones de aprobación/rechazo de cotizaciones, evaluando: precio razonable, calidad adecuada, tiempo de entrega, confiabilidad del proveedor, documentación completa.
 
-> ⚠️ **Gap de seguridad identificado**: la clave de API de OpenAI (`VITE_OPENAI_API_KEY`) se maneja en el frontend (variable de entorno de build de Vite), lo que la expone en el bundle del cliente. Ver detalle en [Seguridad y Compliance](Seguridad-y-Compliance).
+> ✅ **Resuelto (2026-10):** la clave de OpenAI y el armado del prompt viven solo en el backend; el frontend envía únicamente el id de la cotización y el tipo de análisis. Un test falla si el código del cliente vuelve a referenciar `api.openai.com` o `VITE_OPENAI_API_KEY`. Queda pendiente confirmar que la clave expuesta en bundles anteriores se rotó. Ver [Seguridad y Compliance](Seguridad-y-Compliance).
 
 ### Material Delivery (Entrega de materiales)
 Página `MaterialDeliveryListPage` con filtros avanzados, estados visuales (Pendiente, En Tránsito, Entregado, Cancelado) y condiciones de ítem (Nuevo, Reacondicionado, Usado). Documentado end-to-end en `MATERIAL_DELIVERY_DEMO.md` y `AUDIT_AND_DELIVERY_IMPLEMENTATION.md`.
@@ -63,6 +63,10 @@ src/
 ## Estado de integración frontend-backend
 
 Según `FRONTEND_BACKEND_INTEGRATION_STATUS.md`, el módulo de auditoría está **100% implementado en frontend**, a la espera de que el backend expusiera los endpoints — hoy ya cubiertos por `ssc-api-go` (`/api/auditor/*`).
+
+## Calidad
+
+CI con build y tests; 149 tests (`node --test`) y lint sin errores a octubre de 2026. Quedan pantallas con datos simulados (`SettingsPage` simula guardar; `PendingAuditRequestsPage` no consulta al backend).
 
 ## Relación con otros sistemas
 

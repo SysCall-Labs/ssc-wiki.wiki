@@ -74,6 +74,8 @@ Responder las [preguntas incómodas](Roast-Analisis-Critico#preguntas-incómodas
 7. Backups automáticos y prueba de restauración.
 8. **Integración con Alfabeta** y catálogo maestro con historial de precios. Va en esta fase porque el vademécum, las bandas de descuento y toda la reportería dependen de él. Antes: cerrar la licencia con Alfa Beta.
 
+**Estado al 2026-10-21:** ✅ 1 (CI; falta confirmar escaneo de secretos y dependencias) · 🟡 2 (tenancy en curso: tablas clínicas y de cotización/entrega con RLS; faltan efectores, salud, inventario, catálogo, pedidos y proveedores; un solo tenant operativo) · ❓ 3 · 🟡 4 (relay corregido; falta la foto de precio, banda y reglas) · ✅ 5 código / ❓ rotación de la clave · 🟡 6 (workflows de staging; el README conserva rutas locales) · ❌ 7 · ❌ 8.
+
 **Criterio de salida:** staging multi-tenant con dos tenants de prueba que no se ven entre sí, y CI en verde.
 
 ## Fase 2: Motor de reglas y modo sombra
