@@ -1,5 +1,7 @@
 # Sistema: ssc-frontend
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Design system de salud y layout mobile-first, rutas `/medico/ordenes/nueva`, `/catalogo` y `/admin/modulos`, bandeja del auditor, vista rápida del proveedor y checklist de cierre de entregas. Ver [Novedades Pre-Demo](Pre-Demo-Novedades).
+
 **Estado:** ✅ Vigente — frontend único, consume [ssc-api-go](Sistema-ssc-api-go).
 
 **Repositorio local:** `ssc-frontend/`

@@ -6,6 +6,10 @@ Base de conocimiento **as-is** del sistema SSC Salud: plataforma de gestión, au
 > - **As-is:** lo que *existe hoy* en los 4 sistemas de código (`siscon2_prod`, `ssc-api`, `ssc-api-go`, `ssc-frontend`): flujos de negocio, roles, datos y seguridad.
 > - **To-be:** la propuesta de nueva plataforma multi-tenant: análisis crítico, arquitectura sugerida, mejoras de flujos y roadmap. Ver la sección [Fase To-Be](#-fase-to-be--nueva-plataforma) al final.
 
+## 🆕 Novedades Pre-Demo
+
+[Novedades Pre-Demo](Pre-Demo-Novedades) reúne el circuito completo, los flujos simplificados por rol, el cierre documental, el catálogo maestro de medicamentos y prótesis, los módulos por obra social y el dictado por voz. Están implementados en las ramas `feature/pre-demo` (2026-11-01) y todavía no en `main`.
+
 ---
 
 ## 🔄 Flujos de Negocio

@@ -1,5 +1,7 @@
 # Flujo: Medicamentos Crónicos (Pacientes)
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** La orden médica se carga con un wizard de 3 pasos sobre artículos reales del catálogo maestro (monodroga, presentación, laboratorio) y admite dictado por voz. Ver [Flujos por rol](Pre-Demo-Novedades#flujos-por-rol) y [Catálogo maestro](Pre-Demo-Novedades#catálogo-maestro-de-medicamentos-y-prótesis).
+
 > 🚀 **Mejora propuesta (to-be):** ver [Medicamentos crónicos](Mejoras-de-Flujos#1-medicamentos-crónicos) en Mejoras de Flujos.
 
 ## Contexto

@@ -1,5 +1,7 @@
 # Seguridad y Compliance
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** La IA es opt-in por obra social, el auditor IA de cotizaciones usa un prompt minimizado y salida validada, y el dictado por voz envía audio a un proveedor externo (pendiente de validación GRC). Ver [Inteligencia artificial](Pre-Demo-Novedades) y [Módulos por obra social](Pre-Demo-Novedades#módulos-por-obra-social-feature-flags).
+
 Mapeo as-is de los flujos de datos médicos/PII actuales contra dominios de control de **ISO/IEC 27001 Anexo A**, más una referencia al requisito regulatorio argentino de **ANMAT**. No es una certificación ni una auditoría formal — es un checklist de referencia interna para identificar gaps antes de diseñar la nueva plataforma unificada.
 
 ## Datos sensibles identificados y en qué flujos circulan

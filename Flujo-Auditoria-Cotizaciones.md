@@ -1,5 +1,7 @@
 # Flujo: Auditoría de Cotizaciones
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Bandeja única del auditor, comparativa de cotizaciones con adjudicación y auditor IA endurecido (opt-in por obra social). Ver [Novedades Pre-Demo](Pre-Demo-Novedades).
+
 > 🚀 **Mejora propuesta (to-be):** ver [Auditoría de cotizaciones](Mejoras-de-Flujos#5-auditoría-de-cotizaciones) en Mejoras de Flujos.
 
 ## Contexto

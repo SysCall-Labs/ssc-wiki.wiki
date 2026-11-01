@@ -1,5 +1,7 @@
 # Sistema: ssc-api-go
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Módulos nuevos: `catalog` (catálogo maestro + `cmd/catalog-sync`), `features` (módulos por obra social), `dictation` (Gemini) y cierre documental en `materialdelivery`. Además, `cmd/predemo-seed` (solo local) y las migraciones `000046` a `000048`. Ver [Novedades Pre-Demo](Pre-Demo-Novedades).
+
 **Estado:** ✅ Vigente — backend actual, en refactor activo desde [ssc-api](Sistema-ssc-api) (NestJS).
 
 **Repositorio local:** `ssc-api-go/`

@@ -1,5 +1,7 @@
 # Panorama de Datos
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** `drogueria`, `zafiro` y `siscon` alimentan un catálogo maestro global. Hallazgo: las tablas `*_fcia` de Zafiro guardan texto CP850 dentro de columnas latin1. Ver [Catálogo maestro](Pre-Demo-Novedades#catálogo-maestro-de-medicamentos-y-prótesis).
+
 Resumen conceptual (no exhaustivo, por decisión de alcance) de las bases de datos MySQL/MariaDB locales relacionadas con el ecosistema SSC: `siscon`, `drogueria` y `zafiro`.
 
 > Relevamiento realizado contra la instancia local de MariaDB (usuario `root`). Se listaron tablas y conteos de filas, y se inspeccionó la estructura de un puñado de tablas centrales por base — sin diccionario de datos columna por columna, tal como se acordó para esta fase.

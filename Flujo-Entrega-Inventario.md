@@ -1,5 +1,7 @@
 # Flujo: Entrega e Inventario
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Tipos de adjunto `REMITO`, `ACTA_ACEPTACION`, `CERTIFICADO_IMPLANTE` y `FACTURA`, inmutabilidad desde `DELIVERED` (ARCH-014) y cierre administrativo `CLOSED`. Ver [Cierre documental](Pre-Demo-Novedades#cierre-documental-de-entregas).
+
 > 🚀 **Mejora propuesta (to-be):** ver [Entrega e inventario](Mejoras-de-Flujos#6-entrega-e-inventario) en Mejoras de Flujos.
 
 ## Contexto

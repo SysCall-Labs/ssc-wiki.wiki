@@ -1,5 +1,7 @@
 # Flujo: Provisión de Prótesis
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Wizard de 3 pasos para el médico (también lo usa el admin), vista rápida para el proveedor y **cierre documental** con remito, acta de aceptación y certificado de implante. Ver [Cierre documental](Pre-Demo-Novedades#cierre-documental-de-entregas) y [Flujos por rol](Pre-Demo-Novedades#flujos-por-rol).
+
 > 🚀 **Mejora propuesta (to-be):** ver [Prótesis / OPME](Mejoras-de-Flujos#4-prótesis--opme-módulo-nuevo) en Mejoras de Flujos.
 
 ## Contexto

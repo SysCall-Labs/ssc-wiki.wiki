@@ -1,5 +1,7 @@
 # Roles y Actores
 
+> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Flujos simplificados para el médico, el auditor, el proveedor y el admin (este último con selector de obra social y panel de módulos). Ver [Flujos por rol](Pre-Demo-Novedades#flujos-por-rol).
+
 Anexo de referencia: qué puede hacer cada actor del sistema y en qué flujos de negocio participa. El detalle operativo de cada acción vive en la página del flujo correspondiente — esta página no lo repite, solo enlaza.
 
 > Nota general de terminología: el código de `ssc-api-go`/`ssc-frontend` usa consistentemente **"Efector"** en el dominio de pedidos institucionales. En el lenguaje de negocio y en `siscon2_prod` también aparece **"Prestador"** y "farmacia" como sinónimos operativos del mismo rol. Esta wiki adopta **"Efector"** como término canónico y usa "Prestador"/"farmacia" solo como alias contextual cuando el flujo histórico lo nombra así.
