@@ -1,3 +1,14 @@
+---
+title: "Flujo: Provisión de Prótesis"
+audience: flow
+status: as-is
+landing: source
+systems: [ssc-api-go, ssc-frontend]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+---
+
 # Flujo: Provisión de Prótesis
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Wizard de 3 pasos para el médico (también lo usa el admin), vista rápida para el proveedor y **cierre documental** con remito, acta de aceptación y certificado de implante. Ver [Cierre documental](Pre-Demo-Novedades#cierre-documental-de-entregas) y [Flujos por rol](Pre-Demo-Novedades#flujos-por-rol).

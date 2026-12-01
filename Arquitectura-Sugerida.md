@@ -1,3 +1,14 @@
+---
+title: "Arquitectura Sugerida"
+audience: tech
+status: to-be
+landing: none
+systems: [ssc-api-go]
+last_verified: null
+known_drift:
+  - "Proposes a GoRules ZEN rules engine; what was implemented is custom coverage rules (internal/coverage)."
+---
+
 # Arquitectura Sugerida
 
 > Fase **to-be**. Propuesta de arquitectura objetivo para SSC como plataforma multi-tenant de provisión de medicamentos y prótesis. Responde a los problemas del [Roast](Roast-Analisis-Critico). Es una propuesta para discutir, no una decisión tomada.

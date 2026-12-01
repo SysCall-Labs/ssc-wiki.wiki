@@ -1,3 +1,13 @@
+---
+title: "Sistema: ssc-api"
+audience: tech
+status: historical
+landing: none
+systems: [ssc-api]
+last_verified: 2026-10-21
+known_drift: []
+---
+
 # Sistema: ssc-api (histórico)
 
 **Estado:** 🗄️ Histórico — reemplazado en curso por [ssc-api-go](Sistema-ssc-api-go). Se mantiene intacto durante la migración, no se agregan features nuevas.

@@ -1,3 +1,13 @@
+---
+title: "Reportería y Analítica"
+audience: business
+status: to-be
+landing: context
+systems: [ssc-api-go]
+last_verified: null
+known_drift: []
+---
+
 # Reportería y Analítica
 
 > Fase **to-be**. La reportería es lo que ve quien paga la plataforma: la gerencia de la obra social. Si SSC automatiza el flujo pero no muestra cuánto se gasta, en qué, quién lo consume y cuánto se ahorró, el producto parece un formulario. Esta página define qué medir, para quién, cómo calcularlo bien y cómo construirlo con poco costo.

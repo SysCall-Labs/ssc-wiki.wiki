@@ -1,3 +1,13 @@
+---
+title: "Contexto de Mercado"
+audience: business
+status: research
+landing: context
+systems: []
+last_verified: 2026-10-13
+known_drift: []
+---
+
 # Contexto de Mercado
 
 > Migrado desde `docs/market-research.md` del repo `sysc4ll`. Contenido original en inglés, preservado tal cual (documento de research de mercado, no de negocio operativo). Última actualización del research original: 2026-10-13.

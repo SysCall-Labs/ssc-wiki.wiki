@@ -1,3 +1,13 @@
+---
+title: "Mejoras de Flujos"
+audience: flow
+status: to-be
+landing: none
+systems: []
+last_verified: null
+known_drift: []
+---
+
 # Mejoras de Flujos: Automatización y Motor de Decisiones
 
 > Fase **to-be**. Cómo pasar de flujos donde cada paso lo hace una persona a flujos donde **lo rutinario se resuelve solo y lo excepcional llega preparado a un humano**. Se apoya en la [Arquitectura Sugerida](Arquitectura-Sugerida) (motor de reglas por tenant + SSC-Agents como asistente).

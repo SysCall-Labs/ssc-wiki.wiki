@@ -1,3 +1,16 @@
+---
+title: "Roles y Actores"
+audience: flow
+status: as-is
+landing: source
+systems: [ssc-api-go, ssc-frontend]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+  - "Missing role Empleado and the APOS/IOSEP roles (branch demo/iosep)."
+  - "Lists role Afiliado, which ssc-api-go has no role for."
+---
+
 # Roles y Actores
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Flujos simplificados para el médico, el auditor, el proveedor y el admin (este último con selector de obra social y panel de módulos). Ver [Flujos por rol](Pre-Demo-Novedades#flujos-por-rol).

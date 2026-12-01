@@ -1,3 +1,14 @@
+---
+title: "Seguridad y Compliance"
+audience: ops
+status: as-is
+landing: none
+systems: [ssc-api-go, ssc-frontend, siscon2_prod]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+---
+
 # Seguridad y Compliance
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** La IA es opt-in por obra social, el auditor IA de cotizaciones usa un prompt minimizado y salida validada, y el dictado por voz envía audio a un proveedor externo (pendiente de validación GRC). Ver [Inteligencia artificial](Pre-Demo-Novedades) y [Módulos por obra social](Pre-Demo-Novedades#módulos-por-obra-social-feature-flags).

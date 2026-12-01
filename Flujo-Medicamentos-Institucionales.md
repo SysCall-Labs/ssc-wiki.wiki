@@ -1,3 +1,13 @@
+---
+title: "Flujo: Medicamentos Institucionales (Efectores)"
+audience: flow
+status: as-is
+landing: source
+systems: [ssc-api-go, ssc-frontend]
+last_verified: 2026-10-21
+known_drift: []
+---
+
 # Flujo: Medicamentos Institucionales (Efectores)
 
 > 🚀 **Mejora propuesta (to-be):** ver [Medicamentos institucionales](Mejoras-de-Flujos#2-medicamentos-institucionales-efectores) en Mejoras de Flujos.

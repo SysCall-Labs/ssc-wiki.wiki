@@ -1,3 +1,13 @@
+---
+title: "Aprendizajes de Zafiro"
+audience: business
+status: research
+landing: context
+systems: []
+last_verified: null
+known_drift: []
+---
+
 # Aprendizajes de Zafiro (ERP de farmacias)
 
 > Fase **to-be**, insumo. Qué tomar del análisis por ingeniería inversa de **Zafiro**, el ERP para farmacias y droguerías de V&S Ingeniería en Sistemas, suponiendo que SSC quiera un modelo de negocio similar: software que usan farmacias y droguerías y que cobra a obras sociales. Solo lo bueno y lo implementable, sin sobrediseñar.

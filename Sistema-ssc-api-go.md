@@ -1,3 +1,17 @@
+---
+title: "Sistema: ssc-api-go"
+audience: tech
+status: as-is
+landing: none
+systems: [ssc-api-go]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+  - "Says single fixed tenant; main has insurer tenancy (docs/insurer-tenancy.md, internal/tenantcatalog)."
+  - "Migrations documented up to 000048; main goes to 000061."
+  - "Missing coverage rules module (internal/coverage, /api/v1/admin/coverage-rules)."
+---
+
 # Sistema: ssc-api-go
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Módulos nuevos: `catalog` (catálogo maestro + `cmd/catalog-sync`), `features` (módulos por obra social), `dictation` (Gemini) y cierre documental en `materialdelivery`. Además, `cmd/predemo-seed` (solo local) y las migraciones `000046` a `000048`. Ver [Novedades Pre-Demo](Pre-Demo-Novedades).

@@ -1,3 +1,13 @@
+---
+title: "Roast: Análisis Crítico"
+audience: business
+status: research
+landing: none
+systems: []
+last_verified: 2026-10-21
+known_drift: []
+---
+
 # Roast: Análisis Crítico de la Idea
 
 > Fase **to-be**. Esta página es deliberadamente dura: el objetivo es encontrar dónde se rompe la idea *antes* de que la rompa el mercado, un regulador o un incidente de datos. Cada crítica está atada a evidencia del as-is o a research externo. Al final está lo que sí está bien, que es bastante.

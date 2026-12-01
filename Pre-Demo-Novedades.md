@@ -1,3 +1,15 @@
+---
+title: "Novedades Pre-Demo"
+audience: flow
+status: as-is
+landing: source
+systems: [ssc-api-go, ssc-frontend]
+last_verified: 2026-11-01
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+  - "Missing admin circuit view /admin/circuit/ordenes/:id."
+---
+
 # Novedades Pre-Demo (rama `feature/pre-demo`)
 
 > **Estado:** implementado y publicado en las ramas `feature/pre-demo` de `ssc-api-go`, `ssc-frontend` y `ssc-architecture` (2026-11-01). **Todavía no está en `main`**: las páginas as-is de esta wiki siguen describiendo `main`. Las decisiones de arquitectura asociadas (ADR-007 a ADR-010) están en estado **Proposed**.

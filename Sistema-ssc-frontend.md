@@ -1,3 +1,16 @@
+---
+title: "Sistema: ssc-frontend"
+audience: tech
+status: as-is
+landing: none
+systems: [ssc-frontend]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+  - "Says Tailwind 3.4.1; the code uses Tailwind 4."
+  - "Missing routes /admin/coverage-rules, /auditor/decisiones/:kind/:id, /admin/circuit/ordenes/:id, /medico/pacientes."
+---
+
 # Sistema: ssc-frontend
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Design system de salud y layout mobile-first, rutas `/medico/ordenes/nueva`, `/catalogo` y `/admin/modulos`, bandeja del auditor, vista rápida del proveedor y checklist de cierre de entregas. Ver [Novedades Pre-Demo](Pre-Demo-Novedades).

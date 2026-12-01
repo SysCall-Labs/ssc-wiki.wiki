@@ -1,3 +1,13 @@
+---
+title: "SSC-Agents (ex VADA Agents)"
+audience: tech
+status: research
+landing: none
+systems: []
+last_verified: null
+known_drift: []
+---
+
 # SSC-Agents (ex VADA Agents) — Insumo para fase de diseño
 
 > ⚠️ **Esta página NO es parte del as-is de SSC.** Documenta un prototipo de agente de IA para auditoría médica (nombre original "VADA Agents", renombrado a **SSC-Agents**) explorado en un repositorio separado (`hermes-backup`), pensado para evaluarse e integrarse en la fase de **diseño de la nueva plataforma** — la misma fase que excluye el resto de esta wiki (ver [Home](Home)). Se documenta aquí como research/insumo, no como sistema operativo de SSC.

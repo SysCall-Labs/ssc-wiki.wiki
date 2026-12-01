@@ -1,3 +1,13 @@
+---
+title: "Costos y Estrategia Competitiva"
+audience: business
+status: to-be
+landing: context
+systems: []
+last_verified: null
+known_drift: []
+---
+
 # Costos y Estrategia Competitiva
 
 > Fase **to-be**. Investigación de costos y una estrategia de precios **sugerida** para el MVP con el equipo y la infraestructura actuales. Los precios de terceros son los publicados a octubre de 2026 y cambian: verificar antes de usarlos (para infraestructura, usar la [calculadora de DigitalOcean](https://www.digitalocean.com/pricing/calculator)). Los montos marcados como **supuesto** hay que reemplazarlos por los reales del equipo.

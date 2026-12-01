@@ -1,3 +1,15 @@
+---
+title: "Flujo: Auditoría de Cotizaciones"
+audience: flow
+status: as-is
+landing: source
+systems: [ssc-api-go, ssc-frontend]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+  - "Missing auditor decision view /auditor/decisiones/:kind/:id."
+---
+
 # Flujo: Auditoría de Cotizaciones
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Bandeja única del auditor, comparativa de cotizaciones con adjudicación y auditor IA endurecido (opt-in por obra social). Ver [Novedades Pre-Demo](Pre-Demo-Novedades).

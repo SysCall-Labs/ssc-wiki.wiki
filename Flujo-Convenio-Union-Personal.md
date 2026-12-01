@@ -1,3 +1,13 @@
+---
+title: "Flujo: Convenio Unión Personal - Alto Costo"
+audience: flow
+status: as-is
+landing: context
+systems: [siscon2_prod]
+last_verified: 2026-10-21
+known_drift: []
+---
+
 # Flujo: Convenio Unión Personal - Alto Costo
 
 > 🚀 **Mejora propuesta (to-be):** ver [Motor de convenios generalizado](Mejoras-de-Flujos#3-motor-de-convenios-generalizado) en Mejoras de Flujos.

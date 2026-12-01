@@ -1,3 +1,14 @@
+---
+title: "Flujo: Entrega e Inventario"
+audience: flow
+status: as-is
+landing: source
+systems: [ssc-api-go, ssc-frontend]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+---
+
 # Flujo: Entrega e Inventario
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Tipos de adjunto `REMITO`, `ACTA_ACEPTACION`, `CERTIFICADO_IMPLANTE` y `FACTURA`, inmutabilidad desde `DELIVERED` (ARCH-014) y cierre administrativo `CLOSED`. Ver [Cierre documental](Pre-Demo-Novedades#cierre-documental-de-entregas).

@@ -1,3 +1,16 @@
+---
+title: "Flujo: Medicamentos Crónicos (Pacientes)"
+audience: flow
+status: as-is
+landing: source
+systems: [ssc-api-go, ssc-frontend]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+  - "Médico routes are now /medico/ordenes/* and /medico/pacientes, not /medico/solicitudes."
+  - "Missing coverage precheck (/api/v1/coverage/precheck)."
+---
+
 # Flujo: Medicamentos Crónicos (Pacientes)
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** La orden médica se carga con un wizard de 3 pasos sobre artículos reales del catálogo maestro (monodroga, presentación, laboratorio) y admite dictado por voz. Ver [Flujos por rol](Pre-Demo-Novedades#flujos-por-rol) y [Catálogo maestro](Pre-Demo-Novedades#catálogo-maestro-de-medicamentos-y-prótesis).

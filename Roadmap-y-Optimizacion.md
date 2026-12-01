@@ -1,3 +1,14 @@
+---
+title: "Roadmap y Optimización"
+audience: business
+status: to-be
+landing: none
+systems: []
+last_verified: null
+known_drift:
+  - "Multi-tenancy is no longer only planned: ssc-api-go main has insurer tenancy (internal/tenantcatalog)."
+---
+
 # Roadmap y Optimización de Recursos
 
 > Fase **to-be**. Orden propuesto para ejecutar la [Arquitectura Sugerida](Arquitectura-Sugerida) y las [Mejoras de Flujos](Mejoras-de-Flujos) con un equipo chico, sin reescribir todo de golpe. Las fases no tienen fechas: se avanzan cuando se cumple el criterio de salida.

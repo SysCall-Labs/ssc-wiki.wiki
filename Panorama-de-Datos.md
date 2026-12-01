@@ -1,3 +1,14 @@
+---
+title: "Panorama de Datos"
+audience: tech
+status: as-is
+landing: none
+systems: [siscon2_prod]
+last_verified: 2026-10-21
+known_drift:
+  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
+---
+
 # Panorama de Datos
 
 > **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** `drogueria`, `zafiro` y `siscon` alimentan un catálogo maestro global. Hallazgo: las tablas `*_fcia` de Zafiro guardan texto CP850 dentro de columnas latin1. Ver [Catálogo maestro](Pre-Demo-Novedades#catálogo-maestro-de-medicamentos-y-prótesis).

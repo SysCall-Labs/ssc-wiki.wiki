@@ -1,3 +1,13 @@
+---
+title: "Sistema: siscon2_prod"
+audience: tech
+status: historical
+landing: none
+systems: [siscon2_prod]
+last_verified: 2026-10-21
+known_drift: []
+---
+
 # Sistema: siscon2_prod (histórico)
 
 **Estado:** 🗄️ Histórico — "Sistema de Gestión y Control - Gerenciadora Ortopédica", desarrollado por Heap LR para **Global Médica** y **APOS La Rioja**. No es predecesor directo de [ssc-api-go](Sistema-ssc-api-go) (son bases de código separadas), pero documenta lógica de negocio real y vigente de convenios entre obras sociales que sigue siendo relevante.
