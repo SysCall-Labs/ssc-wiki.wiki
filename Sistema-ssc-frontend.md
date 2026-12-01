@@ -4,90 +4,117 @@ audience: tech
 status: as-is
 landing: none
 systems: [ssc-frontend]
-last_verified: 2026-10-21
-known_drift:
-  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
-  - "Says Tailwind 3.4.1; the code uses Tailwind 4."
-  - "Missing routes /admin/coverage-rules, /auditor/decisiones/:kind/:id, /admin/circuit/ordenes/:id, /medico/pacientes."
+last_verified: 2026-12-01
+known_drift: []
 ---
 
 # Sistema: ssc-frontend
-
-> **Novedades en `feature/pre-demo` (2026-11-01, todavía no en `main`):** Design system de salud y layout mobile-first, rutas `/medico/ordenes/nueva`, `/catalogo` y `/admin/modulos`, bandeja del auditor, vista rápida del proveedor y checklist de cierre de entregas. Ver [Novedades Pre-Demo](Pre-Demo-Novedades).
 
 **Estado:** ✅ Vigente — frontend único, consume [ssc-api-go](Sistema-ssc-api-go).
 
 **Repositorio local:** `ssc-frontend/`
 
+> 🔄 **Actualizado 2026-12-01:** contrastado contra `origin/main` (`99fa91d`, 2026-11-20), que ya incluye la pre-demo y `demo/iosep`.
+
 ## Resumen
 
-Frontend React para SSC Salud. Implementa Clean Architecture con capas separadas (domain, application, infrastructure, presentation) y Repository Pattern.
+Frontend React para SSC Salud, mobile-first. Capas al estilo Clean Architecture (domain, application, infrastructure, presentation, shared). El acceso y el menú los decide el backend: después del login, `GET /v1/auth/me` trae los permisos y las rutas disponibles del usuario, y el frontend solo arma el menú con eso.
 
 ## Stack
 
-React 19.1.0, TypeScript 5.8.3, Vite 6.3.5, Tailwind CSS 3.4.1, React Router 6.21.1, React Hook Form + Yup, Dayjs.
+React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 7, lucide-react, React Hook Form + Yup (solo en algunos formularios). HTTP con un wrapper propio de `fetch`, sin librería de estado ni de data fetching.
+
+## Ramas
+
+`main` tiene la funcionalidad de negocio vigente. `dev` se separó el 2026-10-31 y tiene trabajo de layout mobile y documentación para agentes (`AGENTS.md`, `docs/rules.md`) que todavía no está en `main`. Esta página describe `main`.
 
 ## Autenticación
 
-- **OIDC contra Keycloak** (Authorization Code + PKCE) y **código de acceso sin contraseña**; ambos terminan en una sesión opaca del backend. El logout cierra también la sesión SSO.
-- Manejo automático de tokens, refresh antes de expiración, logout limpia la sesión.
-- Rutas protegidas por permisos (`ProtectedRoute` + `hasPermission`).
+- **Enlace mágico sin contraseña** (`/login` → correo → `/auth/verify`) y **SSO con OIDC** cuando el backend lo configura. Ambos terminan en una sesión opaca del backend en una cookie; el logout cierra también la sesión SSO.
+- El admin puede vincular el acceso SSO de un usuario desde la edición del usuario.
+- Cada escritura pide antes un token CSRF; cada pedido declara la obra social activa (tenant).
+- Rutas protegidas por permisos (`ProtectedRoute` + `hasPermission`) con los permisos que manda el backend.
 
-> Nota de consistencia: el backend vigente (`ssc-api-go`) usa **sesiones opacas server-side**, no JWT puro. La documentación de API más antigua del frontend (`API_COMPLETE_DOCS.md`) todavía referencia JWT Bearer — ver gap anotado en [Seguridad y Compliance](Seguridad-y-Compliance).
+> Nota de consistencia: la documentación de API más antigua del repo (`API_COMPLETE_DOCS.md`) todavía habla de JWT Bearer. Ver [Seguridad y Compliance](Seguridad-y-Compliance).
 
-## Roles definidos en el frontend
+## Roles y pantalla de inicio
 
-| Rol | Ruta default | Usuario de prueba |
+La ruta de inicio de cada rol la define el backend (`roles.default_route`).
+
+| Rol | Inicio | Pantallas principales |
 |---|---|---|
-| Administrador | `/admin/dashboard` | `admin@sistema.com` |
-| Auditor | `/auditor/requests` | `auditor@sistema.com` |
-| Efector | `/efector/requests` | `efector@hospital.com` |
-| Médico | `/medico/solicitudes` | `medico@hospital.com` |
-| Proveedor | `/proveedor/quotations` | `proveedor1@farmacia.com` |
-| Afiliado | `/afiliado/profile` | — |
+| Administrador | `/admin` → `/admin/dashboard` | Panel "qué hacer ahora", circuito de cada orden, menú por actor (Médicos, Institucional, Proveedores, Inventario), usuarios, catálogos, reglas de cobertura, módulos |
+| Auditor | `/auditor/dashboard` | Bandeja con colas por prioridad, decisión del caso, pacientes, auditoría de cotizaciones, historial y estadísticas |
+| Médico | `/medico/ordenes` | Órdenes, nueva orden (wizard de 3 pasos), pacientes |
+| Proveedor | `/provider-services/available-requests` | Oportunidades para cotizar, mis cotizaciones, cotizaciones auditadas |
+| Efector | `/efector/requests` | Pedidos institucionales propios |
+| Empleado | `/account` | Solo su cuenta, sin permisos |
 
-Detalle de cada rol y a qué flujos de negocio corresponde: ver [Roles y Actores](Roles-y-Actores).
+"Afiliado" tiene una ruta `/afiliado/profile` en el frontend, pero no existe como rol en el backend. Detalle por actor: [Roles y Actores](Roles-y-Actores).
 
-## Módulos implementados (relevantes para el as-is)
+## Módulos
+
+### Órdenes médicas
+- El médico (y el admin, con el mismo wizard) carga la orden en 3 pasos: paciente, qué necesita, justificación. Usa artículos del catálogo maestro, admite dictado por voz y adjuntar archivo o foto.
+- El wizard chequea la cobertura contra las reglas de la obra social y las prácticas del nomenclador.
+- La orden se puede compartir por WhatsApp, correo o un PDF generado en el navegador.
+- Rutas: `/medico/ordenes`, `/medico/ordenes/nueva`, `/medico/ordenes/:id` (y `editar`, `corregir`), `/admin/medical-orders/*`.
+
+### Pacientes
+- `/medico/pacientes`: pacientes del médico con historial y buscador.
+- `/auditor/pacientes`: ficha completa del paciente, quién lo atendió y todas sus solicitudes.
 
 ### Auditoría
-Páginas: `AuditorDashboard`, `PendingAuditRequestsPage`, `AuditedRequestsPage`, `AuditRequestDetailPage`, `AuditStatisticsPage`.
-Servicio `AuditorService` cubre: listar pendientes/auditadas, crear/actualizar solicitud de auditoría, detalle, estadísticas, aprobar/rechazar/completar.
+- **Bandeja** (`/auditor/dashboard`): resumen por cola, filtros en la URL, lista agrupada por prioridad y cola de Rechazadas con motivo.
+- **Decisión del caso** (`/auditor/decisiones/:kind/:id`): pedido original, reglas y dictamen junto a los ítems ("Usar sugerencias"), fecha de creación y plazo en días, historial de autorizaciones con actor.
+- **Dictamen IA (dictamen-v1):** opt-in por obra social, con progreso y resultado por ítem. La decisión final la toma el auditor.
+- **Cotizaciones:** comparativa para adjudicar, con reputación del proveedor y leyenda de IA (`/auditor-services/*`).
+- El menú del auditor no muestra Administración.
 
-Especificación completa de contrato esperado del backend: `BACKEND_AUDITOR_API_SPECIFICATION.md` y `BACKEND_IMPLEMENTATION_GUIDE.md` en el repo (define `Quotation`, `AuditRequest`, `audit_criteria`, códigos de error `AUDIT_001`–`AUDIT_006`).
+### Pedidos institucionales (efectores)
+- El efector crea y sigue sus pedidos (`/efector/requests`).
+- El admin los gestiona como bandeja de trabajo (`/admin/effector-requests/*`), incluida una revisión asistida por IA.
 
-### AI Auditor (análisis inteligente)
-Funcionalidad que pide al backend (`POST /api/auditor/quotations/{id}/ai-analysis`) recomendaciones de aprobación/rechazo de cotizaciones, evaluando: precio razonable, calidad adecuada, tiempo de entrega, confiabilidad del proveedor, documentación completa.
+### Proveedores
+- Oportunidades para cotizar con vista rápida de la solicitud, validez rápida y condiciones comerciales precargadas (`/provider-services/*`).
+- El admin ve tablas de cotizaciones y entregas por proveedor (`/admin/proveedores/cotizaciones`, `/admin/proveedores/entregas`) y carga datos bancarios y condiciones del proveedor.
 
-> ✅ **Resuelto (2026-10):** la clave de OpenAI y el armado del prompt viven solo en el backend; el frontend envía únicamente el id de la cotización y el tipo de análisis. Un test falla si el código del cliente vuelve a referenciar `api.openai.com` o `VITE_OPENAI_API_KEY`. Queda pendiente confirmar que la clave expuesta en bundles anteriores se rotó. Ver [Seguridad y Compliance](Seguridad-y-Compliance).
+### Entregas e inventario
+- Entregas (`/material-delivery/*`) con notas unificadas, próximo paso y confirmaciones; "Preparar entrega" lleva a la entrega existente.
+- Cierre documental: remito, acta de aceptación, certificado de implante (opcional) y cierre administrativo.
+- Depósito e inventario: `/admin/deposito/*`, `/admin/inventario`.
 
-### Material Delivery (Entrega de materiales)
-Página `MaterialDeliveryListPage` con filtros avanzados, estados visuales (Pendiente, En Tránsito, Entregado, Cancelado) y condiciones de ítem (Nuevo, Reacondicionado, Usado). Documentado end-to-end en `MATERIAL_DELIVERY_DEMO.md` y `AUDIT_AND_DELIVERY_IMPLEMENTATION.md`.
+### Circuito y panel del admin
+- `/admin/dashboard`: qué hacer ahora y colas de prioridad.
+- `/admin/circuit/ordenes/:id`: el circuito completo de una orden, con búsqueda y etapas expandibles, que lleva a la etapa correcta.
 
-## Estructura de carpetas (Clean Architecture)
+### Configuración por obra social
+- **Reglas de cobertura** sin IA (`/admin/coverage-rules`).
+- **Módulos por obra social** (`/admin/modulos`): habilitan funciones como `ai.knowledge` (Consultas IA en `/consultas`), `ai.medical_order_review`, `ai.dictation` y `catalog.vademecum` (`/catalogo`).
+
+### Catálogos y usuarios
+Afiliados, médicos (con consultorio), especialidades, obras sociales, usuarios por tipo (auditores, efectores, proveedores, incluido el tipo Ortopedia), actividades, analítica y configuración (`/admin/healthcare/*`, `/admin/users/*`).
+
+## Estructura de carpetas
 
 ```text
 src/
-├── domain/          # entidades, constantes, interfaces de repositorios
+├── domain/          # entidades, permisos, interfaces de repositorios
 ├── application/     # servicios de negocio (AuthService, AuditorService, ...)
-├── infrastructure/   # ApiClient, implementaciones HTTP de repositorios
-├── presentation/     # contexts, páginas por rol
-└── shared/           # componentes UI reutilizables
+├── infrastructure/  # ApiClient, servicios y repositorios HTTP
+├── presentation/    # contexts, hooks y páginas por rol
+└── shared/          # UI reutilizable, layout, navegación, utilidades
 ```
-
-## Estado de integración frontend-backend
-
-Según `FRONTEND_BACKEND_INTEGRATION_STATUS.md`, el módulo de auditoría está **100% implementado en frontend**, a la espera de que el backend expusiera los endpoints — hoy ya cubiertos por `ssc-api-go` (`/api/auditor/*`).
 
 ## Calidad
 
-CI con build y tests; 149 tests (`node --test`) y lint sin errores a octubre de 2026. Quedan pantallas con datos simulados (`SettingsPage` simula guardar; `PendingAuditRequestsPage` no consulta al backend).
+CI con escaneo de secretos, `npm audit`, tests (`node --test`, 143 archivos de test en `main`), build y lint con cero advertencias. Los `*.md` de la raíz distintos del README (`BACKEND_AUDITOR_API_SPECIFICATION.md`, `MATERIAL_DELIVERY_DEMO.md` y otros) son notas viejas de implementación, no especificaciones vigentes.
 
 ## Relación con otros sistemas
 
 - Consume [ssc-api-go](Sistema-ssc-api-go) como backend vigente.
-- No tiene relación directa de código con [siscon2_prod](Sistema-siscon2-prod) (sistemas separados), aunque comparten dominio de negocio (medicamentos, auditoría, convenios).
+- No tiene relación de código con [siscon2_prod](Sistema-siscon2-prod), aunque comparten dominio (medicamentos, auditoría, convenios).
 
 ## Flujos de negocio donde interviene
 
-Todos los flujos de negocio documentados en esta wiki tienen su interfaz en `ssc-frontend`: [Medicamentos Crónicos](Flujo-Medicamentos-Cronicos), [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales), [Provisión de Prótesis](Flujo-Provision-Protesis), [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones), [Entrega e Inventario](Flujo-Entrega-Inventario).
+Todos los flujos de negocio de esta wiki tienen su interfaz en `ssc-frontend`: [Medicamentos Crónicos](Flujo-Medicamentos-Cronicos), [Medicamentos Institucionales](Flujo-Medicamentos-Institucionales), [Provisión de Prótesis](Flujo-Provision-Protesis), [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones), [Entrega e Inventario](Flujo-Entrega-Inventario).

@@ -4,15 +4,14 @@ audience: flow
 status: as-is
 landing: source
 systems: [ssc-api-go, ssc-frontend]
-last_verified: 2026-11-01
+last_verified: 2026-12-01
 known_drift:
-  - "Says pre-demo is not in main yet; feature/pre-demo is already merged into main in ssc-api-go and ssc-frontend."
-  - "Missing admin circuit view /admin/circuit/ordenes/:id."
+  - "ADR-007 to ADR-010 status (Proposed) not re-verified: ssc-architecture was not checked."
 ---
 
-# Novedades Pre-Demo (rama `feature/pre-demo`)
+# Novedades Pre-Demo (2026-11-01)
 
-> **Estado:** implementado y publicado en las ramas `feature/pre-demo` de `ssc-api-go`, `ssc-frontend` y `ssc-architecture` (2026-11-01). **Todavía no está en `main`**: las páginas as-is de esta wiki siguen describiendo `main`. Las decisiones de arquitectura asociadas (ADR-007 a ADR-010) están en estado **Proposed**.
+> **Estado:** registro histórico de lo que trajo la pre-demo, publicada el 2026-11-01 en las ramas `feature/pre-demo` de `ssc-api-go`, `ssc-frontend` y `ssc-architecture`. Esas ramas **ya están integradas en `main`**, y el flujo vigente de cada circuito se describe en su página ([Crónicos](Flujo-Medicamentos-Cronicos), [Institucionales](Flujo-Medicamentos-Institucionales), [Prótesis](Flujo-Provision-Protesis), [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones), [Entrega e Inventario](Flujo-Entrega-Inventario)). Lo que llegó a `main` después, hasta el 2026-11-20, está en [Después de la pre-demo](#después-de-la-pre-demo). Las decisiones de arquitectura asociadas (ADR-007 a ADR-010) quedaron en estado **Proposed**.
 >
 > Origen: reunión de requerimientos pre-demo del 2026-10-30, para la demo del circuito de prótesis con la jefa de prótesis de IOSEP. Prioridades: circuito completo, intuitivo, que no falle y usable en el celular.
 
@@ -39,7 +38,7 @@ Una orden nueva queda **pendiente de auditoría**. El proveedor la ve en *Oportu
 | **Médico** | Nueva orden en un wizard de 3 pasos (paciente → qué necesita → justificación), después revisar y enviar. Busca en el depósito de la obra social: prótesis, medicamento o insumo, con nombre, presentación, monodroga y laboratorio. Dicta por voz el diagnóstico y la justificación. Adjunta la orden con **Subir archivo** o **Sacar foto**. *Mis órdenes* muestra el estado, el historial y permite **Repetir orden**. | 3 pasos + confirmación |
 | **Auditor** | Una sola **Bandeja** con pestañas: órdenes por autorizar, cotizaciones por auditar y entregas por cerrar. Decide por ítem (aprobar, parcial o rechazar), compara cotizaciones lado a lado y adjudica. | Auditar cotización: de 4 a 2 pantallas |
 | **Proveedor** | *Oportunidades* en tarjetas con **vista rápida**: urgencia, médico o institución, obra social, iniciales del paciente y qué se provee. Cotiza en un solo formulario con total automático y entrega subiendo los documentos de cierre. | Cotizar: de 3 a 2 pantallas; adjuntar: de 3 acciones a 1 |
-| **Administrador** | El inicio es el **Circuito de provisión**, con 6 etapas, contadores y los casos recientes de cada una. Elige la obra social activa en el encabezado. Carga órdenes con el **mismo wizard del médico** (el formulario completo queda como alternativa), administra los **Módulos y funciones** y cierra el circuito. | Replicar o revisar un caso desde el circuito |
+| **Administrador** | El inicio es el **Circuito de provisión**, con 6 etapas, contadores y los casos recientes de cada una; desde una orden del circuito abre su seguimiento (`/admin/circuit/ordenes/:id`). Elige la obra social activa en el encabezado. Carga órdenes con el **mismo wizard del médico** (el formulario completo queda como alternativa), administra los **Módulos y funciones** y cierra el circuito. | Replicar o revisar un caso desde el circuito |
 | **Efector** | Sin cambios de flujo. El pedido institucional entra en la misma bandeja del auditor. | — |
 
 Detalle: [ssc-frontend #11](https://github.com/SysCall-Labs/ssc-frontend/issues/11) (médico), [#14](https://github.com/SysCall-Labs/ssc-frontend/issues/14) (auditor), [#15](https://github.com/SysCall-Labs/ssc-frontend/issues/15) (proveedor), [#12](https://github.com/SysCall-Labs/ssc-frontend/issues/12) (admin).
@@ -58,6 +57,7 @@ Reglas:
 - **Inmutabilidad (ARCH-014):** desde `DELIVERED`, `RETURNED` o `CANCELLED` no se borra ningún adjunto. Con `DELIVERED` solo se suben el certificado, la factura u otros documentos. Una entrega cerrada no admite cargas.
 - El **cierre** (`POST /api/material-delivery/{id}/close`) lo hace el admin o quien tenga permiso de completar entregas, nunca el proveedor. Deja el historial `CLOSED` y el evento `material_delivery.closed` en la misma transacción.
 - `GET /api/material-delivery/{id}/closure` informa qué falta.
+- **Cambio posterior (2026-11-14):** el certificado de implante pasó a ser **opcional**: se puede adjuntar, pero no bloquea el cierre. Ver [Entrega e Inventario](Flujo-Entrega-Inventario#5-cierre-documental).
 
 ## Catálogo maestro de medicamentos y prótesis
 
@@ -119,7 +119,42 @@ Paleta teal clínico, con contraste AA verificado para el botón principal, y co
 - **unknown:** trazabilidad ANMAT en el cierre de medicamentos trazados.
 - Entregas históricas sin remito ni acta quedan pendientes de cierre.
 - Sincronización programada del catálogo, endpoint agregado para los contadores del circuito y prueba con micrófono real en Safari/iOS.
-- Merge de las ramas `feature/pre-demo` a `main` y aceptación de ADR-007 a ADR-010.
+- Aceptación de ADR-007 a ADR-010. (El merge de `feature/pre-demo` a `main` ya se hizo.)
+
+## Después de la pre-demo
+
+Lo que llegó a `main` de `ssc-frontend` entre el 2026-11-01 y el 2026-11-20 (integración del 2026-11-14 y ajustes del 2026-11-20). El detalle está en cada página de flujo.
+
+**Médico** ([Crónicos](Flujo-Medicamentos-Cronicos))
+- *Mis órdenes* con buscador por paciente, número de orden o DNI, y nueva pantalla **Pacientes** (`/medico/pacientes`) con el historial de cada paciente y *Nueva orden para este paciente*.
+- En el wizard: tipo **Práctica** (nomenclador), **chequeo de cobertura** en "Revisar y enviar" (orienta, no bloquea) y **Mejorar con entrenamiento inteligente** para la justificación.
+- En el seguimiento: **Compartir** la orden (WhatsApp, correo, PDF o copiar), card **Auditoría** con el resultado por artículo, **nota al auditor** tras un rechazo o una autorización parcial, y corrección cuando el auditor devuelve la orden con observación.
+
+**Auditor** ([Crónicos](Flujo-Medicamentos-Cronicos), [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones))
+- **Bandeja** con colas *Órdenes por autorizar*, *Cotizaciones por auditar*, *Entregas por cerrar*, *Autorizadas* (con la etapa de cada pedido) y *Rechazadas* (de consulta); resumen por cola, filtros en la URL y lista agrupada por prioridad.
+- **Decisión del caso** (`/auditor/decisiones/:kind/:id`, para órdenes médicas y pedidos institucionales), con fecha de creación y plazo en días, **reglas de cobertura**, **dictamen de IA** (dictamen-v1) con **Usar sugerencias**, y **Devolver con observación** (2026-11-20).
+- **Auditar cotizaciones** con el pedido original, elección del proveedor, **Aprobar y adjudicar** en un paso, número de cotización, **Analizar con IA** que solo se aplica con *Aplicar sugerencia*, y **comparativa para adjudicar** con reputación del proveedor.
+- **Pacientes** (`/auditor/pacientes`): ficha del afiliado, quién lo atendió y todas sus solicitudes. El menú del auditor ya no muestra Administración.
+- Historial de autorizaciones con actor y acciones legibles.
+
+**Proveedor** ([Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones), [Entrega e Inventario](Flujo-Entrega-Inventario))
+- *Oportunidades* como bandeja de trabajo, con filtros de prioridad y antigüedad; menú **Cotizaciones** (Mis cotizaciones, Oportunidades, Cotizaciones auditadas).
+- Validez rápida, condiciones de entrega, pago y garantía precargadas desde su alta, y **Preparar entrega** / **Ver entrega** desde las cotizaciones auditadas.
+
+**Administrador**
+- Panel de inicio rediseñado: **Qué hacer ahora**, colas de prioridad y circuito completo con búsqueda, etapas expandibles y la etapa *Entregadas · cierre pendiente de verificación*.
+- **Menú por actor**: Médicos, Institucional, Proveedores (tablas de **Cotizaciones** y **Entregas** por proveedor) e Inventario.
+- *Pedidos institucionales* como bandeja con pestañas *Por revisar*, *Cambios solicitados*, *Aprobados* y *Todos* ([Institucionales](Flujo-Medicamentos-Institucionales)).
+- Alta del proveedor con datos bancarios y condiciones, tipo **Ortopedia**, y dirección del consultorio del médico como dirección de entrega sugerida.
+- **Reglas de cobertura** (`/admin/coverage-rules`), con propuestas de alta y archivo, y **guía rápida** (`/admin/guide`) (2026-11-20).
+- Prótesis propias de la obra social en *Vademécum y prótesis* (permiso `MANAGE_TENANT_CATALOG`) ([Prótesis](Flujo-Provision-Protesis)).
+- Vincular acceso SSO desde la edición del usuario (2026-11-01).
+
+**Entregas** ([Entrega e Inventario](Flujo-Entrega-Inventario))
+- Panel **Próximo paso**, notas unificadas, avisos de confirmación y explicación cuando una cotización no admite una entrega nueva.
+- Certificado de implante **opcional** e historial con nombre y rol del usuario.
+
+**Transversal:** marca **SSC Salud** (logo, favicon y título) y vista previa de adjuntos.
 
 ## Referencias
 

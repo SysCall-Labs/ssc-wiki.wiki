@@ -8,7 +8,7 @@ Base de conocimiento **as-is** del sistema SSC Salud: plataforma de gestión, au
 
 ## 🆕 Novedades Pre-Demo
 
-[Novedades Pre-Demo](Pre-Demo-Novedades) reúne el circuito completo, los flujos simplificados por rol, el cierre documental, el catálogo maestro de medicamentos y prótesis, los módulos por obra social y el dictado por voz. Están implementados en las ramas `feature/pre-demo` (2026-11-01) y todavía no en `main`.
+[Novedades Pre-Demo](Pre-Demo-Novedades) reúne el circuito completo, los flujos simplificados por rol, el cierre documental, el catálogo maestro de medicamentos y prótesis, los módulos por obra social y el dictado por voz. Llegaron con la pre-demo (2026-11-01) y ya están en `main`; la página también lista lo que se sumó después.
 
 ---
 
@@ -66,4 +66,4 @@ Insumos:
 
 ---
 
-*Última actualización: 2026-10-21* (páginas as-is contrastadas contra el código)
+*Última actualización: 2026-12-01* (páginas del frontend contrastadas contra `main`). Índice para agentes: [INDEX](INDEX).

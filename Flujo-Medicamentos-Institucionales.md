@@ -4,7 +4,7 @@ audience: flow
 status: as-is
 landing: source
 systems: [ssc-api-go, ssc-frontend]
-last_verified: 2026-10-21
+last_verified: 2026-12-01
 known_drift: []
 ---
 
@@ -21,29 +21,34 @@ Pedidos de medicamentos, equipamiento o insumos realizados por una **institució
 | Actor | Rol en este flujo |
 |---|---|
 | **Efector / Prestador** | Institución que crea el pedido: hospital, clínica. En el código aparece como `EffectorRequest.EffectorInfo` (nombre y tipo de efector). |
-| **Auditor / Administrador** | Revisa el pedido (`EN_REVISION`), lo aprueba o rechaza, puede solicitar cambios. |
+| **Auditor** | Decide el pedido desde su Bandeja, ítem por ítem. |
+| **Administrador** | Trabaja la bandeja de *Pedidos institucionales*, aprueba o rechaza desde el detalle y puede cargar pedidos en nombre de una institución. |
 | **Proveedor** | Cotiza los ítems del pedido una vez disponible para cotización (`AvailableForQuotation`). |
 
-> Nota de terminología: el código usa "effector"/"efector" en el dominio y endpoints de backend, pero el frontend tiene rutas inconsistentes (`/efector/...` registradas vs. links a `/effector/...` en algunos componentes — ver pendiente en [ssc-api-go](Sistema-ssc-api-go)). Esta wiki usa **"Efector"** como término canónico, con "Prestador" como alias equivalente usado informalmente.
+> Nota de terminología: el código usa "effector"/"efector" en el dominio y los endpoints de backend. En el frontend las rutas del efector son `/efector/...`; las antiguas `/effector/...` redirigen ahí. Esta wiki usa **"Efector"** como término canónico, con "Prestador" como alias equivalente usado informalmente.
 
 ## Pasos del proceso
 
 ### 1. Creación del pedido institucional
-El efector crea un `EffectorRequest` con: título, descripción, prioridad, especialidades involucradas, fecha/dirección de entrega, persona y datos de contacto, departamento institucional, justificación institucional, cantidad estimada de beneficiarios, contexto de urgencia, y uno o más ítems (`EffectorItem`) con cantidad solicitada.
+El efector crea el pedido en `/efector/requests/create` y lo sigue en su lista (`/efector/requests`) y en el detalle. El `EffectorRequest` lleva: título, descripción, prioridad, especialidades involucradas, fecha/dirección de entrega, persona y datos de contacto, departamento institucional, justificación institucional, cantidad estimada de beneficiarios, contexto de urgencia, y uno o más ítems (`EffectorItem`) con cantidad solicitada.
+
+El administrador también puede cargar un pedido desde **Institucional › Nueva orden** (`/admin/effector-requests/create`).
 
 ### 2. Revisión
-El pedido pasa a estado `EN_REVISION`. Un auditor/administrador puede:
-- **Aprobar** (`approve` o `quick-approve`) → pasa a `APROBADO`.
-- **Rechazar** (`reject` o `quick-reject`) → pasa a `RECHAZADO`, con notas de revisión.
-- **Solicitar cambios** → estado `CAMBIOS_SOLICITADOS`, el efector puede corregir y reenviar.
+El pedido queda pendiente de revisión y aparece en dos lugares:
 
-Cada revisión registra `reviewedBy`, `reviewedAt` y `reviewNotes`, y queda en el historial del pedido.
+- **Bandeja del auditor** (`/auditor/dashboard`), cola *Órdenes por autorizar*, junto con las órdenes médicas. **Decidir** abre la **Decisión del caso** (`/auditor/decisiones/effector/:id`). Para pedidos institucionales cada ítem se **aprueba o rechaza completo** (sin cantidades parciales); el rechazo de un ítem exige motivo. Si se rechazan todos los ítems el pedido queda rechazado; si no, aprobado con los ítems elegidos.
+- **Pedidos institucionales** del admin (`/admin/effector-requests`, menú *Institucional › Solicitudes*): una bandeja con pestañas *Por revisar*, *Cambios solicitados*, *Aprobados* y *Todos*, con conteos, búsqueda sobre lo cargado (número, título, institución, artículos) y filtros de prioridad, antigüedad y orden. Cada pedido abre su detalle, donde se **aprueba** o **rechaza** (permiso `APPROVE_REQUESTS`). Con el módulo *Revisión IA de órdenes médicas*, el admin tiene además una revisión asistida (`/admin/effector-requests/ai-review`) que sugiere recomendación, riesgo y confianza.
+
+El backend admite también **solicitar cambios** (`CAMBIOS_SOLICITADOS`): el efector corrige y reenvía. En el frontend actual la pestaña *Cambios solicitados* lista esos pedidos, pero no hay un botón para pedir cambios.
+
+Cada revisión registra `reviewedBy`, `reviewedAt` y `reviewNotes`, y queda en el historial del pedido, que se ve con actor y acción legibles. Los pedidos rechazados quedan en la cola *Rechazadas* de la Bandeja, de consulta.
 
 ### 3. Disponibilidad para cotización
-Un pedido aprobado y marcado `AvailableForQuotation` queda visible para que los proveedores lo coticen — continúa en [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones).
+Un pedido aprobado y marcado `AvailableForQuotation` aparece en las *Oportunidades* de los proveedores (filtro *Institucionales*) — continúa en [Auditoría de Cotizaciones](Flujo-Auditoria-Cotizaciones). El auditor lo sigue en la cola *Autorizadas* de la Bandeja (esperando cotizaciones, para adjudicar, en entrega, cerrada).
 
 ### 4. Entrega
-Tras la cotización y auditoría, el material se despacha vía [Entrega e Inventario](Flujo-Entrega-Inventario), con entrega a la institución (no a un paciente individual).
+Tras la cotización y la adjudicación, el material se despacha vía [Entrega e Inventario](Flujo-Entrega-Inventario), con entrega a la institución (no a un paciente individual).
 
 ## Estados
 
@@ -57,7 +62,7 @@ PENDIENTE → EN_REVISION → APROBADO → [cotización] → [entrega]
 ## Sistemas involucrados
 
 - [ssc-api-go](Sistema-ssc-api-go) — módulo `effectorrequests`: creación, revisión, aprobación/rechazo, historial, estadísticas, adjuntos.
-- [ssc-frontend](Sistema-ssc-frontend) — interfaz del rol Efector (`/efector/requests`).
+- [ssc-frontend](Sistema-ssc-frontend) — Efector: `/efector/requests`. Auditor: `/auditor/dashboard` y `/auditor/decisiones/effector/:id`. Admin: `/admin/effector-requests`.
 
 ## Datos sensibles que circulan
 
@@ -66,4 +71,4 @@ Nombre de la institución, departamento, cantidad estimada de beneficiarios, ít
 ## Notas / pendientes conocidos (as-is)
 
 - ✅ Rutas unificadas en `/efector/...` (2026-10); la edición carga el pedido existente. Pendiente: el backend no valida el estado del pedido al editarlo.
-- Fuera de alcance de esta fase: automatización de la revisión/aprobación vía motor de reglas o IA.
+- La revisión asistida por IA es una sugerencia: la aprobación o el rechazo los decide una persona. Queda fuera de esta fase la automatización de la decisión.
